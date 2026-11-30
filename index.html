@@ -1,0 +1,3507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIM-HIMPAUDI DKI Jakarta — Sistem Informasi & Manajemen Organisasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS untuk membaca & mengekspor Excel (.xlsx/.xls) dan CSV -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            himpaudi: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#1d4ed8',
+              600: '#1e40af',
+              700: '#1e3a8a',
+              800: '#172554',
+              900: '#0f172a'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printAreaContainer,
+      #printAreaContainer * {
+        visibility: visible;
+      }
+      #printAreaContainer {
+        position: fixed;
+        inset: 0;
+        background: #ffffff;
+        padding: 16px;
+        z-index: 9999;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-700 selection:text-white">
+  <!-- Area Khusus Cetak (KTA / Sertifikat / Nametag B4) -->
+  <div id="printAreaContainer" class="hidden"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <!-- Left: Mobile Menu + Custom SVG Logo HIMPAUDI DKI Jakarta -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button
+          id="btnMobileMenu"
+          type="button"
+          class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 active:scale-95 transition"
+          aria-label="Buka menu navigasi"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Container Logo Dinamis (SVG Vektor Tajam / Custom Upload Admin) -->
+          <div id="headerLogoSlot" class="w-11 h-11 rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-transparent shadow-sm ring-2 ring-[#0095E8]/40"></div>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-slate-900 text-sm sm:text-base tracking-tight truncate">HIMPAUDI DKI JAKARTA</span>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                SIM Organisasi
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate">Himpunan Pendidik &amp; Tenaga Kependidikan Anak Usia Dini</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Custom Logo Setting + Active Role + Login Button -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btnOpenLogoModal"
+          type="button"
+          title="Pengaturan Logo Organisasi"
+          class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition"
+        >
+          <span>🎨</span>
+          <span class="hidden md:inline">Logo</span>
+        </button>
+
+        <div class="hidden sm:flex items-center gap-2 bg-blue-50/80 border border-blue-200 px-3 py-1.5 rounded-xl">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+          <div class="text-left leading-tight">
+            <div id="headerRoleLabel" class="text-xs font-bold text-slate-900">PW HIMPAUDI DKI Jakarta</div>
+            <div id="headerUserEmail" class="text-[11px] text-slate-500">pw.dkijakarta@himpaudi.or.id</div>
+          </div>
+        </div>
+
+        <button
+          id="btnOpenAuthModal"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-800 hover:bg-blue-900 text-white shadow-sm active:scale-95 transition"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          <span>Login / Peran</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5">
+    <div class="flex flex-col lg:flex-row gap-6">
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="mobileSidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
+
+      <!-- Sidebar Navigation -->
+      <aside
+        id="sidebarNav"
+        class="fixed lg:static inset-y-0 left-0 z-50 w-72 lg:w-64 shrink-0 bg-white lg:bg-transparent border-r lg:border-r-0 border-slate-200 p-4 lg:p-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out overflow-y-auto custom-scrollbar"
+      >
+        <div class="lg:sticky lg:top-20 space-y-4">
+          <!-- Mobile Close Header -->
+          <div class="flex lg:hidden items-center justify-between pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <div id="mobileSidebarLogoSlot" class="w-9 h-9 rounded-full overflow-hidden shrink-0"></div>
+              <span class="font-bold text-slate-900 text-sm">Menu HIMPAUDI</span>
+            </div>
+            <button id="btnCloseMobileMenu" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Navigation Menu -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-2.5 space-y-1">
+            <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Navigasi &amp; Tools Utama
+            </div>
+
+            <button type="button" data-tool="dashboard" class="nav-tool-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition">
+              <span class="text-base">🏛️</span>
+              <span class="flex-1 truncate">Dashboard &amp; Profil</span>
+            </button>
+
+            <button type="button" data-tool="berita" class="nav-tool-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition">
+              <span class="text-base">📰</span>
+              <span class="flex-1 truncate">Berita &amp; Update Terkini</span>
+              <span id="badgeNewsCount" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">0</span>
+            </button>
+
+            <button type="button" data-tool="excel" class="nav-tool-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition">
+              <span class="text-base">📊</span>
+              <span class="flex-1 truncate">Upload &amp; Export Excel/CSV</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">XLSX</span>
+            </button>
+
+            <button type="button" data-tool="direktori" class="nav-tool-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition">
+              <span class="text-base">🪪</span>
+              <span class="flex-1 truncate">Anggota, Lembaga &amp; KTA</span>
+            </button>
+
+            <button type="button" data-tool="spmi" class="nav-tool-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition">
+              <span class="text-base">📋</span>
+              <span class="flex-1 truncate">Evaluasi SPMI, RKJP &amp; RTL</span>
+            </button>
+
+            <button type="button" data-tool="rab" class="nav-tool-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition">
+              <span class="text-base">🧮</span>
+              <span class="flex-1 truncate">Kalkulator RAB &amp; HPP</span>
+            </button>
+
+            <button type="button" data-tool="dokumen" class="nav-tool-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition">
+              <span class="text-base">🖨️</span>
+              <span class="flex-1 truncate">Surat, Sertifikat &amp; Nametag</span>
+            </button>
+
+            <button type="button" data-tool="modulajar" class="nav-tool-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition">
+              <span class="text-base">🧸</span>
+              <span class="flex-1 truncate">Generator Modul Ajar PAUD</span>
+            </button>
+          </div>
+
+          <!-- Quick Role Switcher Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Simulasi Peran Cepat</span>
+              <button type="button" id="btnOpenAuthFromSidebar" class="text-xs font-bold text-blue-700 hover:underline">
+                Login Email
+              </button>
+            </div>
+            <div id="quickRoleList" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Logo & Data Settings -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-2">
+            <div class="text-xs font-bold text-slate-700">Identitas &amp; Penyimpanan</div>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                id="btnOpenLogoSidebar"
+                class="flex-1 py-2 px-2.5 rounded-xl text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 transition"
+              >
+                🎨 Atur Logo
+              </button>
+              <button
+                type="button"
+                id="btnResetDemoData"
+                class="flex-1 py-2 px-2.5 rounded-xl text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition"
+              >
+                Reset Data
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 min-w-0 space-y-5">
+        <!-- Permission & Active Role Banner -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:px-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start sm:items-center gap-3 min-w-0">
+            <div id="bannerRoleIcon" class="w-10 h-10 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-lg shrink-0">
+              👑
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-slate-500">Peran Aktif:</span>
+                <span id="bannerRoleName" class="text-sm font-extrabold text-slate-900">PW HIMPAUDI DKI Jakarta</span>
+                <span id="bannerRoleBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  Akses Penuh Wilayah
+                </span>
+              </div>
+              <p id="bannerRoleDesc" class="text-xs text-slate-600 mt-0.5"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              id="btnSwitchRoleQuickModal"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition"
+            >
+              Login / Ganti Peran
+            </button>
+          </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 1: DASHBOARD & PROFIL HIMPAUDI DKI JAKARTA                -->
+        <!-- ============================================================== -->
+        <section id="view-dashboard" class="tool-view space-y-5">
+          <!-- Hero Banner with Clear Logo -->
+          <div class="rounded-2xl bg-gradient-to-br from-[#083358] via-[#0B4F8A] to-[#0077B6] text-white p-5 sm:p-7 shadow-md border border-sky-700/50">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 max-w-2xl">
+                <div id="heroLogoSlot" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden shrink-0 bg-transparent shadow-xl ring-2 ring-white/40"></div>
+                <div class="space-y-1.5">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                    PW • 6 PD Kota/Kab • PC Kecamatan • Satuan PAUD
+                  </span>
+                  <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                    Sistem Informasi &amp; Manajemen HIMPAUDI DKI Jakarta
+                  </h1>
+                  <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
+                    Wadah profesi pendidik dan tenaga kependidikan anak usia dini (PTK PAUD) yang menyinergikan pendataan anggota/satuan PAUD, import/export Excel &amp; CSV, penjaminan mutu SPMI, serta administrasi kegiatan di 6 wilayah DKI Jakarta.
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2.5 shrink-0">
+                <button type="button" data-jump-tool="excel" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow transition">
+                  📊 Upload Excel / CSV
+                </button>
+                <button type="button" data-jump-tool="direktori" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">
+                  🪪 Data &amp; KTA PAUD
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                <span>Pendidik &amp; Anggota</span>
+                <span class="text-lg">👩‍🏫</span>
+              </div>
+              <div id="kpiMembers" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
+              <p class="text-[11px] text-emerald-600 font-semibold mt-1">Database PTK PAUD aktif</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                <span>Satuan / Lembaga PAUD</span>
+                <span class="text-lg">🏫</span>
+              </div>
+              <div id="kpiUnits" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
+              <p class="text-[11px] text-blue-700 font-semibold mt-1">TK, KB, TPA, SPS &amp; BKB PAUD</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                <span>Peserta Kegiatan</span>
+                <span class="text-lg">🏅</span>
+              </div>
+              <div id="kpiParticipants" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
+              <p class="text-[11px] text-amber-600 font-semibold mt-1">Diklat, HAN &amp; Lomba</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                <span>Skor Mutu SPMI</span>
+                <span class="text-lg">📈</span>
+              </div>
+              <div id="kpiSpmi" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0%</div>
+              <p class="text-[11px] text-teal-700 font-semibold mt-1">Indikator standar PAUD</p>
+            </div>
+          </div>
+
+          <!-- Profil Organisasi, 6 Wilayah DKI Jakarta & Program Kerja Unggulan -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Profil, Wilayah &amp; Program Unggulan HIMPAUDI</h2>
+                  <p class="text-xs text-slate-500">Struktur Kepengurusan PW DKI Jakarta dan 6 Pengurus Daerah (PD)</p>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200">6 Wilayah PD</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 space-y-1">
+                  <div class="text-xs font-extrabold uppercase tracking-wide text-blue-900">Visi Organisasi</div>
+                  <p class="text-xs text-slate-700 leading-relaxed">
+                    Menjadi organisasi profesi yang bermutu, independen, dan kredibel dalam mewujudkan pendidik dan tenaga kependidikan anak usia dini yang profesional, berakhlak mulia, dan sejahtera.
+                  </p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-100 space-y-1">
+                  <div class="text-xs font-extrabold uppercase tracking-wide text-amber-900">Misi Strategis</div>
+                  <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside leading-relaxed">
+                    <li>Menghimpun dan memperjuangkan aspirasi serta kesejahteraan PTK PAUD.</li>
+                    <li>Meningkatkan kompetensi melalui Diklat Berjenjang Dasar, Lanjut &amp; Mahir.</li>
+                    <li>Mengawal penjaminan mutu satuan PAUD/BKB PAUD dan kemitraan daerah.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- 6 Wilayah PD DKI Jakarta -->
+              <div class="space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wide text-slate-500">Cakupan 6 Pengurus Daerah (PD) DKI Jakarta</div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                  <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-800">📍 PD Jakarta Pusat</div>
+                  <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-800">📍 PD Jakarta Utara</div>
+                  <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-800">📍 PD Jakarta Barat</div>
+                  <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-800">📍 PD Jakarta Selatan</div>
+                  <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-800">📍 PD Jakarta Timur</div>
+                  <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-800">📍 PD Kepulauan Seribu</div>
+                </div>
+              </div>
+
+              <!-- Program Kerja Unggulan -->
+              <div class="space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wide text-slate-500">Program Kerja Unggulan HIMPAUDI</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div class="p-3 rounded-xl border border-teal-200 bg-teal-50/50">
+                    <div class="font-bold text-teal-950">1. Diklat Berjenjang (Dasar, Lanjut, Mahir)</div>
+                    <p class="text-slate-600 mt-0.5">Peningkatan kualifikasi akademik dan kompetensi pedagogik, kepribadian, sosial, serta profesional PTK PAUD.</p>
+                  </div>
+                  <div class="p-3 rounded-xl border border-blue-200 bg-blue-50/50">
+                    <div class="font-bold text-blue-950">2. Peringatan Hari Anak Nasional (HAN)</div>
+                    <p class="text-slate-600 mt-0.5">Apresiasi kreativitas anak usia dini dan pendidik PAUD se-DKI Jakarta secara kolaboratif.</p>
+                  </div>
+                  <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/50">
+                    <div class="font-bold text-amber-950">3. Latihan Kepemimpinan Pola Perintis</div>
+                    <p class="text-slate-600 mt-0.5">Kaderisasi dan penguatan kapasitas manajerial pengurus PW, PD, dan PC di tingkat kecamatan.</p>
+                  </div>
+                  <div class="p-3 rounded-xl border border-indigo-200 bg-indigo-50/50">
+                    <div class="font-bold text-indigo-950">4. Evaluasi Kinerja PPM PPTM &amp; SPMI</div>
+                    <p class="text-slate-600 mt-0.5">Pendampingan penjaminan mutu satuan PAUD/BKB PAUD, penyusunan RKJP, dan Rencana Tindak Lanjut (RTL).</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Berita Terbaru Digest -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <h2 class="text-base font-extrabold text-slate-900">Berita &amp; Update Terkini</h2>
+                  <button type="button" data-jump-tool="berita" class="text-xs font-bold text-blue-700 hover:underline">
+                    Semua →
+                  </button>
+                </div>
+                <div id="dashboardRecentNews" class="space-y-2.5"></div>
+              </div>
+              <button type="button" data-jump-tool="berita" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition">
+                Kelola &amp; Posting Berita
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 2: BERITA & UPDATE TERKINI ORGANISASI                     -->
+        <!-- ============================================================== -->
+        <section id="view-berita" class="tool-view hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Berita &amp; Update Terkini Organisasi</h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Informasi resmi Rakerwil/Muswil, Diklat Berjenjang, Peringatan HAN, Kebijakan PAUD, dan Kegiatan PD/PC.
+              </p>
+            </div>
+            <button
+              id="btnToggleNewsComposer"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-800 hover:bg-blue-900 text-white shadow-sm transition shrink-0"
+            >
+              <span>＋</span>
+              <span>Posting Berita Baru</span>
+            </button>
+          </div>
+
+          <!-- Form Tambah / Edit Berita -->
+          <div id="newsComposerCard" class="hidden bg-white rounded-2xl border-2 border-blue-300 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 id="newsFormTitle" class="text-base font-extrabold text-slate-900">Publikasikan Berita Organisasi</h3>
+              <button id="btnCancelNewsForm" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg hover:bg-slate-100">
+                Tutup
+              </button>
+            </div>
+
+            <form id="newsForm" class="space-y-4">
+              <input type="hidden" id="newsEditId" />
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Judul Berita *</label>
+                  <input id="newsTitle" type="text" required placeholder="Contoh: Rakerwil PW HIMPAUDI DKI Jakarta & Penguatan SPMI" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Kategori *</label>
+                  <select id="newsCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="Rakerwil/Muswil">Rakerwil/Muswil</option>
+                    <option value="Diklat Berjenjang">Diklat Berjenjang</option>
+                    <option value="Peringatan HAN">Peringatan HAN</option>
+                    <option value="Kebijakan PAUD">Kebijakan PAUD</option>
+                    <option value="Kegiatan PD/PC">Kegiatan PD/PC</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Wilayah / Jenjang</label>
+                  <input id="newsRegion" type="text" value="PW HIMPAUDI DKI Jakarta" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
+                  <input id="newsDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Penulis / Bidang</label>
+                  <input id="newsAuthor" type="text" placeholder="Bidang Humas & Publikasi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Ringkasan Berita *</label>
+                <input id="newsSummary" type="text" required placeholder="Ringkasan singkat isi berita..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Isi Artikel Lengkap *</label>
+                <textarea id="newsContent" rows="4" required placeholder="Tuliskan detail berita, jadwal, atau kebijakan organisasi..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+              </div>
+
+              <div class="flex justify-end gap-2">
+                <button type="button" id="btnResetNewsForm" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50">
+                  Reset Form
+                </button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-800 hover:bg-blue-900 text-white shadow-sm transition">
+                  Simpan &amp; Publikasikan
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Filter & Search -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row gap-3 justify-between">
+            <div id="newsCategoryFilters" class="flex flex-wrap gap-1.5"></div>
+            <input id="newsSearchInput" type="text" placeholder="Cari berita..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <!-- News Cards -->
+          <div id="newsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 3: UPLOAD & EXPORT DATA EXCEL (.XLSX/.XLS) & CSV          -->
+        <!-- ============================================================== -->
+        <section id="view-excel" class="tool-view hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Import &amp; Export Data Excel (.xlsx/.xls) &amp; CSV</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">SheetJS + CSV</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Unggah data massal dari spreadsheet atau ekspor rekap database organisasi langsung ke format Excel (.xlsx) dan CSV (.csv).
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 1: Pilih Target Jenis Data & Unduh Template -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">1. Pilih Jenis Data Target &amp; Unduh Template</h3>
+                <p class="text-xs text-slate-500">Gunakan template resmi agar struktur kolom terdeteksi otomatis</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnDownloadTemplateXlsx" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition">
+                  ⬇ Template Excel (.xlsx)
+                </button>
+                <button id="btnDownloadTemplateCsv" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+                  ⬇ Template CSV (.csv)
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <button type="button" data-excel-target="members" class="excel-target-btn p-4 rounded-2xl border-2 text-left transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xl">👩‍🏫</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800" id="countTargetMembers">0 baris</span>
+                </div>
+                <div class="text-sm font-extrabold text-slate-900 mt-2">(a) Pendidik &amp; Anggota PAUD</div>
+                <p class="text-[11px] text-slate-500 mt-1">Kolom: NPA, Nama, Satuan/Lembaga PAUD, Wilayah PD/PC, Jabatan, Status Diklat, No. HP</p>
+              </button>
+
+              <button type="button" data-excel-target="institutions" class="excel-target-btn p-4 rounded-2xl border-2 text-left transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xl">🏫</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800" id="countTargetInstitutions">0 baris</span>
+                </div>
+                <div class="text-sm font-extrabold text-slate-900 mt-2">(b) Satuan / Lembaga PAUD</div>
+                <p class="text-[11px] text-slate-500 mt-1">Kolom: NPSN, Nama Lembaga, Kecamatan/Kota Administrasi, Jumlah Guru, Status Akreditasi/SPMI</p>
+              </button>
+
+              <button type="button" data-excel-target="participants" class="excel-target-btn p-4 rounded-2xl border-2 text-left transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xl">🏅</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800" id="countTargetParticipants">0 baris</span>
+                </div>
+                <div class="text-sm font-extrabold text-slate-900 mt-2">(c) Peserta Kegiatan / Diklat / Lomba</div>
+                <p class="text-[11px] text-slate-500 mt-1">Kolom: No Peserta, Nama Peserta, Nama Kegiatan, Lembaga Asal, Wilayah PD/PC, Kategori, Status</p>
+              </button>
+            </div>
+
+            <!-- Export Current Database Buttons -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs text-slate-600">
+                <span class="font-bold text-slate-800">Ekspor Data Tersimpan Saat Ini:</span> Unduh seluruh data aktif untuk kategori terpilih.
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnExportDataXlsx" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-800 hover:bg-blue-900 text-white transition">
+                  📤 Export Data ke Excel (.xlsx)
+                </button>
+                <button id="btnExportDataCsv" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition">
+                  📤 Export Data ke CSV (.csv)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Drag & Drop / File Picker Upload Zone -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">2. Unggah File Excel (.xlsx / .xls) atau CSV (.csv)</h3>
+
+            <div
+              id="excelDropZone"
+              class="border-2 border-dashed border-blue-300 hover:border-blue-600 bg-blue-50/40 hover:bg-blue-50/80 rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition space-y-2"
+            >
+              <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+              <div class="text-3xl">📂</div>
+              <div class="text-sm sm:text-base font-extrabold text-slate-900">
+                Seret &amp; Lepaskan file Excel/CSV ke sini, atau klik untuk memilih file
+              </div>
+              <p class="text-xs text-slate-500">
+                Mendukung format <span class="font-bold text-slate-700">.xlsx</span>, <span class="font-bold text-slate-700">.xls</span>, dan <span class="font-bold text-slate-700">.csv</span> • Pemetaan header kolom otomatis (case-insensitive)
+              </p>
+              <div id="uploadedFileInfo" class="hidden pt-2">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900"></span>
+              </div>
+            </div>
+
+            <!-- Preview & Validation Table before Saving -->
+            <div id="excelPreviewSection" class="hidden space-y-4 pt-2">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900" id="excelPreviewSummary">Pratinjau 0 baris data</div>
+                  <div class="text-xs text-slate-600" id="excelValidationNote">Periksa hasil pemetaan kolom di bawah sebelum menyimpan ke database.</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <select id="excelImportMode" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                    <option value="append">Mode: Tambahkan ke Data Lama</option>
+                    <option value="replace">Mode: Ganti Semua Data Lama</option>
+                  </select>
+                  <button
+                    id="btnCommitExcelImport"
+                    type="button"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition"
+                  >
+                    ✓ Simpan ke Database Aplikasi
+                  </button>
+                  <button
+                    id="btnCancelExcelPreview"
+                    type="button"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"
+                  >
+                    Batal
+                  </button>
+                </div>
+              </div>
+
+              <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto max-h-80 custom-scrollbar">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead id="excelPreviewHead" class="bg-slate-100 border-b border-slate-200 font-bold text-slate-700 sticky top-0"></thead>
+                    <tbody id="excelPreviewBody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Data Summary Table for Selected Target -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-slate-900" id="activeTargetTableTitle">Data Tersimpan Saat Ini</h3>
+              <span class="text-xs text-slate-500">Tersimpan otomatis di browser (localStorage)</span>
+            </div>
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="overflow-x-auto max-h-72 custom-scrollbar">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead id="activeTargetHead" class="bg-slate-50 border-b border-slate-200 font-bold text-slate-600 sticky top-0"></thead>
+                  <tbody id="activeTargetBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 4: DATABASE ANGGOTA, LEMBAGA PAUD & KTA DIGITAL           -->
+        <!-- ============================================================== -->
+        <section id="view-direktori" class="tool-view hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Database Anggota, Satuan PAUD &amp; KTA Digital</h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Kelola pendidik &amp; tenaga kependidikan PAUD, filter wilayah PD/PC, verifikasi status diklat, dan cetak KTA Digital.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button type="button" data-jump-tool="excel" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
+                📊 Import Excel/CSV
+              </button>
+              <button id="btnToggleMemberForm" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-800 hover:bg-blue-900 text-white shadow-sm transition">
+                ＋ Tambah Anggota
+              </button>
+            </div>
+          </div>
+
+          <!-- Form Tambah / Edit Anggota -->
+          <div id="memberFormCard" class="hidden bg-white rounded-2xl border-2 border-blue-300 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 id="memberFormTitle" class="text-base font-extrabold text-slate-900">Tambah / Edit Data Pendidik &amp; Anggota PAUD</h3>
+              <button id="btnCancelMemberForm" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800">Tutup</button>
+            </div>
+            <form id="memberForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <input type="hidden" id="memEditId" />
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Pokok Anggota (NPA) *</label>
+                <input id="memNpa" type="text" required placeholder="Contoh: 31.74.01.00125" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap &amp; Gelar *</label>
+                <input id="memName" type="text" required placeholder="Contoh: Siti Aminah, S.Pd." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Satuan / Lembaga PAUD *</label>
+                <input id="memInstitution" type="text" required placeholder="Contoh: BKB PAUD Sekar Tanjung" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Wilayah PD / PC *</label>
+                <select id="memRegion" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="PD Jakarta Pusat">PD Jakarta Pusat</option>
+                  <option value="PD Jakarta Utara">PD Jakarta Utara</option>
+                  <option value="PD Jakarta Barat">PD Jakarta Barat</option>
+                  <option value="PD Jakarta Selatan">PD Jakarta Selatan</option>
+                  <option value="PD Jakarta Timur">PD Jakarta Timur</option>
+                  <option value="PD Kepulauan Seribu">PD Kepulauan Seribu</option>
+                  <option value="PW DKI Jakarta">PW DKI Jakarta</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan / Peran</label>
+                <input id="memRoleTitle" type="text" placeholder="Pendidik PAUD / Kepala Satuan / Pengurus PC" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Status Diklat Berjenjang</label>
+                <select id="memDiklat" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="Diklat Dasar">Diklat Dasar</option>
+                  <option value="Diklat Lanjut">Diklat Lanjut</option>
+                  <option value="Diklat Mahir">Diklat Mahir</option>
+                  <option value="Belum Diklat">Belum Diklat</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nomor HP / WhatsApp</label>
+                <input id="memPhone" type="text" placeholder="0812-xxxx-xxxx" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Status Verifikasi KTA</label>
+                <select id="memVerified" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="Terverifikasi">Terverifikasi</option>
+                  <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+                </select>
+              </div>
+              <div class="flex items-end justify-end">
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-blue-800 hover:bg-blue-900 text-white shadow-sm transition">
+                  Simpan Data Anggota
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row gap-3 justify-between">
+            <div class="flex flex-wrap gap-2 items-center">
+              <select id="memberRegionFilter" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="ALL">Semua Wilayah PD/PC</option>
+                <option value="PD Jakarta Pusat">PD Jakarta Pusat</option>
+                <option value="PD Jakarta Utara">PD Jakarta Utara</option>
+                <option value="PD Jakarta Barat">PD Jakarta Barat</option>
+                <option value="PD Jakarta Selatan">PD Jakarta Selatan</option>
+                <option value="PD Jakarta Timur">PD Jakarta Timur</option>
+                <option value="PD Kepulauan Seribu">PD Kepulauan Seribu</option>
+                <option value="PW DKI Jakarta">PW DKI Jakarta</option>
+              </select>
+              <select id="memberDiklatFilter" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="ALL">Semua Status Diklat</option>
+                <option value="Diklat Dasar">Diklat Dasar</option>
+                <option value="Diklat Lanjut">Diklat Lanjut</option>
+                <option value="Diklat Mahir">Diklat Mahir</option>
+                <option value="Belum Diklat">Belum Diklat</option>
+              </select>
+              <span id="memberCountLabel" class="text-xs font-bold text-slate-500">0 data</span>
+            </div>
+            <input id="memberSearchInput" type="text" placeholder="Cari NPA, nama, lembaga PAUD..." class="w-full md:w-72 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <!-- Members Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4">NPA &amp; Nama Anggota</th>
+                    <th class="py-3 px-4">Satuan / Lembaga PAUD</th>
+                    <th class="py-3 px-4">Wilayah PD/PC</th>
+                    <th class="py-3 px-4">Diklat &amp; HP</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Aksi &amp; KTA</th>
+                  </tr>
+                </thead>
+                <tbody id="memberTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 5: INSTRUMEN EVALUASI SPMI, RKJP & RTL                    -->
+        <!-- ============================================================== -->
+        <section id="view-spmi" class="tool-view hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Instrumen Evaluasi SPMI, RKJP &amp; Rencana Tindak Lanjut (RTL)</h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Penilaian mandiri 8 Standar Nasional PAUD, kalkulasi skor mutu otomatis, dan generator rekomendasi RKJP &amp; RTL.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="px-4 py-2 rounded-xl bg-blue-50 border border-blue-200 text-right">
+                <div class="text-[11px] font-bold text-blue-800">Skor Mutu SPMI</div>
+                <div id="spmiScoreHeadline" class="text-xl font-extrabold text-blue-950">0% • Baik</div>
+              </div>
+              <button id="btnPrintSpmiReport" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition">
+                🖨️ Cetak Laporan
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 8 Standar PAUD Interactive Scoring -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Penilaian 8 Standar Nasional PAUD</h3>
+                  <p class="text-xs text-slate-500">Pilih tingkat ketercapaian tiap standar (Skala 1 = Perlu Pembinaan s.d. 4 = Sangat Baik)</p>
+                </div>
+              </div>
+
+              <!-- Visual Progress Bar -->
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-bold">
+                  <span class="text-slate-600">Indeks Capaian Mutu Lembaga / Wilayah</span>
+                  <span id="spmiStatusBadge" class="text-emerald-700">Predikat: Unggul</span>
+                </div>
+                <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                  <div id="spmiProgressBar" class="h-full bg-gradient-to-r from-blue-700 via-teal-600 to-amber-500 transition-all duration-300" style="width: 75%"></div>
+                </div>
+              </div>
+
+              <div id="spmiStandardsList" class="space-y-3"></div>
+            </div>
+
+            <!-- Automatic RKJP & RTL Generator -->
+            <div class="lg:col-span-5 space-y-5">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-extrabold text-slate-900">Generator Otomatis RKJP &amp; RTL</h3>
+                  <button id="btnAutoGenerateRtl" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition">
+                    ⚡ Buat Rekomendasi
+                  </button>
+                </div>
+                <p class="text-xs text-slate-500">
+                  Sistem menganalisis standar dengan skor terendah dan menyusun rekomendasi RKJP &amp; RTL secara otomatis.
+                </p>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Rencana Kerja Jangka Pendek / Panjang (RKJP)</label>
+                  <textarea id="rkjpText" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Rencana Tindak Lanjut (RTL) Evaluasi Kinerja</label>
+                  <textarea id="rtlText" rows="5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2">
+                  <button id="btnSaveRkjpRtl" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-800 hover:bg-blue-900 text-white shadow-sm transition">
+                    Simpan RKJP &amp; RTL
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 6: KALKULATOR RAB KEGIATAN & ANALISA HPP                  -->
+        <!-- ============================================================== -->
+        <section id="view-rab" class="tool-view hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Kalkulator RAB Kegiatan &amp; Analisa HPP</h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Simulasi anggaran seminar, diklat berjenjang, peringatan HAN, dan analisa biaya satuan per peserta (HPP).
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnExportRabXlsx" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition">
+                📤 Export RAB (.xlsx)
+              </button>
+              <button id="btnExportRabCsv" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+                📤 Export RAB (.csv)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Form Tambah Komponen Biaya & Analisa HPP -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 h-fit">
+              <h3 class="text-base font-extrabold text-slate-900">Tambah Komponen RAB</h3>
+              <form id="rabForm" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kegiatan</label>
+                  <input id="rabEventName" type="text" value="Diklat Berjenjang Tingkat Dasar PW HIMPAUDI DKI Jakarta" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Uraian Pos Anggaran *</label>
+                  <input id="rabLabel" type="text" required placeholder="Contoh: Modul & Sertifikat Peserta" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Volume *</label>
+                    <input id="rabQty" type="number" min="1" value="50" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Satuan</label>
+                    <input id="rabUnit" type="text" value="Paket" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Harga Satuan (Rp) *</label>
+                  <input id="rabPrice" type="number" min="0" step="500" value="40000" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-blue-800 hover:bg-blue-900 text-white shadow-sm transition">
+                  ＋ Tambahkan ke RAB
+                </button>
+              </form>
+
+              <!-- Analisa HPP per Peserta -->
+              <div class="pt-3 border-t border-slate-200 space-y-2.5 text-xs">
+                <div class="font-extrabold text-slate-800 uppercase tracking-wide">Rekapitulasi &amp; Analisa HPP</div>
+                <div class="flex justify-between text-slate-600">
+                  <span>Subtotal Anggaran:</span>
+                  <span id="rabSubtotalText" class="font-bold text-slate-900">Rp 0</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-slate-600">
+                  <label for="rabBufferPercent">Biaya Cadangan / Operasional (%):</label>
+                  <input id="rabBufferPercent" type="number" min="0" max="50" value="10" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-right font-bold" />
+                </div>
+                <div class="flex justify-between text-sm font-extrabold text-blue-900 pt-2 border-t border-slate-200">
+                  <span>Total Anggaran (RAB):</span>
+                  <span id="rabGrandTotalText">Rp 0</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-slate-600 pt-1">
+                  <label for="rabParticipantTarget">Target Jumlah Peserta:</label>
+                  <input id="rabParticipantTarget" type="number" min="1" value="60" class="w-20 px-2 py-1 rounded-lg border border-slate-300 text-right font-bold" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex justify-between items-center">
+                  <span class="font-bold text-amber-900">HPP / Biaya per Peserta:</span>
+                  <span id="rabHppPerParticipant" class="text-sm font-extrabold text-amber-950">Rp 0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabel Pos Anggaran -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-3 px-4">Uraian Komponen Biaya</th>
+                      <th class="py-3 px-4">Volume</th>
+                      <th class="py-3 px-4">Harga Satuan</th>
+                      <th class="py-3 px-4">Subtotal</th>
+                      <th class="py-3 px-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rabTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 7: GENERATOR NOMOR SURAT, SERTIFIKAT & NAMETAG B4 PORTRAIT -->
+        <!-- ============================================================== -->
+        <section id="view-dokumen" class="tool-view hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Generator Nomor Surat Resmi, Sertifikat &amp; Nametag Panitia B4</h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Penomoran surat otomatis standar organisasi HIMPAUDI serta pratinjau cetak Sertifikat Peserta dan Nametag Panitia B4 Portrait dengan logo vektor tajam.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Generator Nomor Surat Otomatis -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <h3 class="text-base font-extrabold text-slate-900">1. Generator Nomor Surat Resmi HIMPAUDI</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Urut Surat</label>
+                  <input id="docSeqNum" type="text" value="042" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Surat</label>
+                  <select id="docTypeCode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="UND">UND — Undangan</option>
+                    <option value="ST">ST — Surat Tugas</option>
+                    <option value="SK">SK — Surat Keputusan</option>
+                    <option value="SE">SE — Surat Edaran</option>
+                    <option value="SRT">SRT — Surat Rekomendasi</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Kode Wilayah</label>
+                  <select id="docRegionCode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="PW-DKI">PW-DKI (Provinsi DKI Jakarta)</option>
+                    <option value="PD-JAKPUS">PD-JAKPUS (Jakarta Pusat)</option>
+                    <option value="PD-JAKUT">PD-JAKUT (Jakarta Utara)</option>
+                    <option value="PD-JAKBAR">PD-JAKBAR (Jakarta Barat)</option>
+                    <option value="PD-JAKSEL">PD-JAKSEL (Jakarta Selatan)</option>
+                    <option value="PD-JAKTIM">PD-JAKTIM (Jakarta Timur)</option>
+                    <option value="PD-KEPSER">PD-KEPSER (Kepulauan Seribu)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Surat</label>
+                  <input id="docDateInput" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Perihal Surat</label>
+                <input id="docSubjectInput" type="text" value="Undangan Rapat Koordinasi & Evaluasi Kinerja Satuan PAUD" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+
+              <div class="p-4 rounded-2xl bg-blue-950 text-white space-y-2">
+                <div class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Nomor Surat Terbentuk Otomatis</div>
+                <div id="generatedLetterNumber" class="text-base sm:text-lg font-extrabold tracking-wide font-mono">
+                  042/UND/PW-DKI/HIMPAUDI/XI/2026
+                </div>
+                <div class="flex gap-2 pt-1">
+                  <button id="btnCopyLetterNumber" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition">
+                    Salin Nomor Surat
+                  </button>
+                  <button id="btnPrintOfficialLetter" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white transition">
+                    🖨️ Cetak Kop &amp; Draf Surat
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Generator Sertifikat & Nametag Panitia B4 Portrait -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">2. Pratinjau Cetak Sertifikat / Nametag B4</h3>
+                <div class="flex gap-1.5">
+                  <button type="button" data-preview-mode="nametag" class="doc-mode-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-800 text-white">
+                    Nametag B4
+                  </button>
+                  <button type="button" data-preview-mode="certificate" class="doc-mode-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">
+                    Sertifikat
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nama Peserta / Panitia</label>
+                  <input id="badgePersonName" type="text" value="Siti Aminah, S.Pd." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan / Peran Kepanitiaan</label>
+                  <input id="badgePersonRole" type="text" value="KOORDINATOR ACARA • PD JAKSEL" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kegiatan</label>
+                  <input id="badgeEventTitle" type="text" value="PERINGATAN HARI ANAK NASIONAL & DIKLAT HIMPAUDI DKI JAKARTA" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+
+              <!-- Live Visual Preview Card -->
+              <div id="documentLivePreview" class="border-2 border-slate-300 rounded-2xl p-4 bg-slate-50 flex justify-center"></div>
+
+              <div class="flex justify-end">
+                <button id="btnPrintBadgeOrCert" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-800 hover:bg-blue-900 text-white shadow-sm transition">
+                  🖨️ Cetak Dokumen (Print / PDF)
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 8: GENERATOR MODUL AJAR PAUD & RAPORT PERKEMBANGAN        -->
+        <!-- ============================================================== -->
+        <section id="view-modulajar" class="tool-view hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Generator Modul Ajar PAUD &amp; Narasi Raport Perkembangan</h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Bantu pendidik PAUD menyusun kerangka kegiatan bermain-belajar Kurikulum Merdeka PAUD berdasarkan topik, kelompok usia, dan capaian pembelajaran.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5 h-fit">
+              <h3 class="text-base font-extrabold text-slate-900">Parameter Pembelajaran PAUD</h3>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Satuan PAUD</label>
+                <input id="rpSatuan" type="text" value="BKB PAUD Sekar Tanjung — DKI Jakarta" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kelompok Usia Layanan</label>
+                <select id="rpAgeGroup" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="TPA / Usia 2–3 Tahun">TPA / Usia 2–3 Tahun</option>
+                  <option value="KB / Usia 3–4 Tahun">KB / Usia 3–4 Tahun</option>
+                  <option value="TK A / Usia 4–5 Tahun" selected>TK A / Usia 4–5 Tahun</option>
+                  <option value="TK B / Usia 5–6 Tahun">TK B / Usia 5–6 Tahun</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Topik / Subtopik Bermain-Belajar</label>
+                <input id="rpTopic" type="text" value="Aku Cinta Lingkungan Jakarta / Merawat Tanaman & Kebersihan" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Fokus Elemen Capaian Pembelajaran</label>
+                <select id="rpFocus" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="Nilai Agama dan Budi Pekerti">Nilai Agama dan Budi Pekerti</option>
+                  <option value="Jati Diri & Kemandirian Anak">Jati Diri &amp; Kemandirian Anak</option>
+                  <option value="Dasar-Dasar Literasi, Matematika, Sains & Seni">Dasar-Dasar Literasi, Matematika, Sains &amp; Seni</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Anak (Untuk Draf Narasi Raport)</label>
+                <input id="rpChildName" type="text" value="Ananda Rayyan Pratama" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <button id="btnGenerateModulAjar" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-blue-800 hover:bg-blue-900 text-white shadow-sm transition">
+                ✨ Susun Modul Ajar &amp; Narasi Raport
+              </button>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-extrabold text-slate-900">Hasil Modul Ajar &amp; Draf Raport Perkembangan</h3>
+                <button id="btnCopyModulAjar" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                  Salin Hasil
+                </button>
+              </div>
+              <pre id="modulAjarOutput" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 whitespace-pre-wrap font-sans leading-relaxed"></pre>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL 1: LOGIN EMAIL/PASSWORD & SIMULASI PERAN AKSES               -->
+  <!-- ================================================================== -->
+  <div id="authModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-5 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-3">
+          <div id="authModalLogoSlot" class="w-14 h-14 rounded-full overflow-hidden shrink-0 shadow-sm"></div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Login Akun &amp; Simulasi Peran Akses</h2>
+            <p class="text-xs text-slate-500">HIMPAUDI DKI Jakarta • Hak Akses PW, PD/PC, Admin Lembaga &amp; Anggota</p>
+          </div>
+        </div>
+        <button id="btnCloseAuthModal" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="loginEmailForm" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div id="loginErrorMsg" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Email Akun</label>
+            <input id="loginEmailInput" type="email" required placeholder="nama@himpaudi.or.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+            <input id="loginPasswordInput" type="password" required placeholder="Masukkan password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span class="text-[11px] text-slate-500">Klik "Isi Otomatis &amp; Masuk" pada akun demo di bawah untuk uji peran.</span>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-800 hover:bg-blue-900 text-white shadow-sm transition">
+            Masuk
+          </button>
+        </div>
+      </form>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Akun Demo &amp; Simulasi Peran</div>
+        <div id="demoAccountsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL 2: PENGATURAN LOGO CUSTOM ORGANISASI                         -->
+  <!-- ================================================================== -->
+  <div id="logoModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">Pengaturan Logo HIMPAUDI DKI Jakarta</h3>
+        <button id="btnCloseLogoModal" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+        <div id="logoSettingsPreview" class="w-24 h-24 rounded-full overflow-hidden shrink-0 shadow-md bg-transparent"></div>
+        <div class="text-xs text-slate-600 space-y-1">
+          <div class="font-bold text-slate-900">Logo Resmi PW HIMPAUDI DKI Jakarta</div>
+          <p>Logo vektor SVG presisi tinggi (lingkaran biru cerah, bendera Merah-Putih, figur pendidik-anak, dan sepasang Ondel-ondel Betawi) selalu tajam dan siap cetak, atau unggah file logo kustom Anda.</p>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-700">Unggah File Logo Custom (PNG, JPG, SVG)</label>
+        <input id="customLogoFileInput" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-800 hover:file:bg-blue-100" />
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button id="btnResetDefaultLogo" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200">
+          Gunakan Logo Vektor Default
+        </button>
+        <button id="btnDoneLogoModal" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-800 text-white">
+          Selesai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL 3: DETAIL BERITA                                             -->
+  <!-- ================================================================== -->
+  <div id="newsDetailModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="detailNewsCategory" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800"></span>
+            <span id="detailNewsRegion" class="text-xs font-semibold text-slate-500"></span>
+          </div>
+          <h3 id="detailNewsTitle" class="text-lg sm:text-xl font-extrabold text-slate-900"></h3>
+          <div id="detailNewsMeta" class="text-xs text-slate-500"></div>
+        </div>
+        <button id="btnCloseNewsDetail" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p id="detailNewsSummary" class="text-sm font-semibold text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200"></p>
+      <div id="detailNewsContent" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed"></div>
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button id="btnCloseNewsDetailFooter" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL 4: KARTU TANDA ANGGOTA (KTA) DIGITAL & CETAK                 -->
+  <!-- ================================================================== -->
+  <div id="ktaModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">Kartu Tanda Anggota (KTA) Digital HIMPAUDI</h3>
+        <button id="btnCloseKtaModal" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="ktaCardRenderArea"></div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnPrintKtaCard" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-800 hover:bg-blue-900 text-white shadow-sm">
+          🖨️ Cetak KTA Digital
+        </button>
+        <button id="btnCloseKtaFooter" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * SIM-HIMPAUDI DKI JAKARTA
+     * Aplikasi tunggal manajemen organisasi dengan Logo SVG Resmi DKI Jakarta Presisi Tinggi,
+     * Upload/Export Excel (.xlsx/.xls) & CSV via SheetJS + fallback parser CSV,
+     * Simulasi Peran Login Email/Password, Berita Terkini, dan 8 Tools Lengkap.
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'himpaudi_dki_sim_v3';
+
+      // =========================================================================
+      // 1. LOGO RESMI HIMPAUDI PROVINSI DKI JAKARTA (SVG VEKTOR PRESISI TINGGI)
+      // =========================================================================
+      function getDefaultLogoSVG() {
+        return `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="w-full h-full block" role="img" aria-label="Logo Resmi HIMPAUDI Provinsi DKI Jakarta">
+            <defs>
+              <clipPath id="himpaudiDkiCircleClip">
+                <circle cx="200" cy="200" r="196" />
+              </clipPath>
+              <!-- Busur Lengkung Atas untuk Teks PROVINSI DKI JAKARTA -->
+              <path id="topArcPathDki" d="M 48,195 A 152,152 0 1,1 352,195" />
+            </defs>
+
+            <g clip-path="url(#himpaudiDkiCircleClip)">
+              <!-- Lingkaran Dasar Biru Cerah Khas HIMPAUDI -->
+              <circle cx="200" cy="200" r="196" fill="#0095E8" />
+
+              <!-- Teks Melengkung Atas: PROVINSI DKI JAKARTA -->
+              <text
+                font-family="Inter, Arial Black, Arial, sans-serif"
+                font-weight="900"
+                font-size="31"
+                letter-spacing="1.4"
+                fill="#0B0F17"
+                stroke="#FFFFFF"
+                stroke-width="6.5"
+                stroke-linejoin="round"
+                paint-order="stroke fill"
+              >
+                <textPath href="#topArcPathDki" startOffset="50%" text-anchor="middle">
+                  PROVINSI DKI JAKARTA
+                </textPath>
+              </text>
+
+              <!-- ============================================================ -->
+              <!-- TENGAH ATAS: BENDERA MERAH PUTIH & SILUET PENDIDIK - ANAK    -->
+              <!-- ============================================================ -->
+              <g transform="translate(4, 4)">
+                <!-- Outline Putih Luar untuk Grup Bendera & Figur -->
+                <g stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none">
+                  <path d="M 146,76 L 188,188" />
+                  <path d="M 150,80 C 178,66 212,86 242,92 L 258,146 C 226,140 194,122 168,134 Z" />
+                  <circle cx="194" cy="110" r="7.5" />
+                  <path d="M 178,142 C 185,124 210,115 224,95 C 218,112 208,125 207,138 C 218,137 232,137 242,139 C 228,143 214,145 204,148 C 197,158 193,174 193,190 C 190,174 191,158 195,146 C 188,144 182,143 178,142 Z" />
+                  <circle cx="154" cy="136" r="5.5" />
+                  <path d="M 135,140 C 145,145 156,144 166,141 C 164,148 164,154 168,159 C 175,163 184,166 190,168 C 181,168 172,166 164,164 C 160,170 158,177 159,184 C 154,177 154,169 156,162 C 149,156 141,148 135,140 Z" />
+                </g>
+
+                <!-- Bendera Merah-Putih Berkibar -->
+                <!-- Bagian Merah Atas -->
+                <path d="M 150,80 C 178,66 212,86 242,92 L 250,119 C 220,113 188,95 160,107 Z" fill="#E11D48" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round" />
+                <!-- Bagian Putih Bawah -->
+                <path d="M 160,107 C 188,95 220,113 250,119 L 258,146 C 226,140 194,122 168,134 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round" />
+
+                <!-- Tiang Bendera Hitam Miring -->
+                <line x1="145" y1="75" x2="188" y2="188" stroke="#0F172A" stroke-width="5" stroke-linecap="round" />
+
+                <!-- Figur Pendidik (Biru Cerah dengan Outline Hitam) -->
+                <circle cx="194" cy="110" r="7.5" fill="#0095E8" stroke="#0F172A" stroke-width="2.3" />
+                <path
+                  d="M 178,142 C 185,124 210,115 224,95 C 218,112 208,125 207,138 C 218,137 232,137 242,139 C 228,143 214,145 204,148 C 197,158 193,174 193,190 C 190,174 191,158 195,146 C 188,144 182,143 178,142 Z"
+                  fill="#0095E8"
+                  stroke="#0F172A"
+                  stroke-width="2.3"
+                  stroke-linejoin="round"
+                />
+
+                <!-- Figur Anak (Kuning Emas dengan Outline Hitam) -->
+                <circle cx="154" cy="136" r="5.5" fill="#FACC15" stroke="#0F172A" stroke-width="2.2" />
+                <path
+                  d="M 135,140 C 145,145 156,144 166,141 C 164,148 164,154 168,159 C 175,163 184,166 190,168 C 181,168 172,166 164,164 C 160,170 158,177 159,184 C 154,177 154,169 156,162 C 149,156 141,148 135,140 Z"
+                  fill="#FACC15"
+                  stroke="#0F172A"
+                  stroke-width="2.2"
+                  stroke-linejoin="round"
+                />
+              </g>
+
+              <!-- ============================================================ -->
+              <!-- TENGAH BAWAH: SEPASANG ONDEL-ONDEL BETAWI BERKEMBANG KELAPA   -->
+              <!-- ============================================================ -->
+
+              <!-- KIRI: ONDEL-ONDEL LAKI-LAKI -->
+              <g transform="translate(142, 244)">
+                <!-- Kipas Kembang Kelapa Warna-Warni (7 Tangkai Mekar dengan Aura Putih) -->
+                <g stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round">
+                  <line x1="-10" y1="-12" x2="-48" y2="-8" />
+                  <line x1="-8" y1="-14" x2="-44" y2="-24" />
+                  <line x1="-5" y1="-16" x2="-34" y2="-38" />
+                  <line x1="-2" y1="-17" x2="-18" y2="-48" />
+                  <line x1="0" y1="-18" x2="0" y2="-52" />
+                  <line x1="2" y1="-17" x2="18" y2="-48" />
+                  <line x1="5" y1="-16" x2="34" y2="-38" />
+                  <line x1="8" y1="-14" x2="44" y2="-24" />
+                  <line x1="10" y1="-12" x2="48" y2="-8" />
+                </g>
+                <!-- Warna Tangkai & Bintang Kembang Kelapa -->
+                <g stroke-width="2.4" stroke-linecap="round">
+                  <line x1="-10" y1="-12" x2="-48" y2="-8" stroke="#EF4444" /><circle cx="-48" cy="-8" r="3.6" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="-8" y1="-14" x2="-44" y2="-24" stroke="#1D4ED8" /><circle cx="-44" cy="-24" r="3.6" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="-5" y1="-16" x2="-34" y2="-38" stroke="#22C55E" /><circle cx="-34" cy="-38" r="3.6" fill="#22C55E" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="-2" y1="-17" x2="-18" y2="-48" stroke="#EF4444" /><circle cx="-18" cy="-48" r="3.6" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="0" y1="-18" x2="0" y2="-52" stroke="#1D4ED8" /><circle cx="0" cy="-52" r="3.8" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="2" y1="-17" x2="18" y2="-48" stroke="#22C55E" /><circle cx="18" cy="-48" r="3.6" fill="#22C55E" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="5" y1="-16" x2="34" y2="-38" stroke="#FACC15" /><circle cx="34" cy="-38" r="3.6" fill="#FACC15" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="8" y1="-14" x2="44" y2="-24" stroke="#EF4444" /><circle cx="44" cy="-24" r="3.6" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="10" y1="-12" x2="48" y2="-8" stroke="#1D4ED8" /><circle cx="48" cy="-8" r="3.6" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.2" />
+                </g>
+
+                <!-- Telinga Kiri & Kanan -->
+                <path d="M -21,-2 C -29,-4 -30,11 -20,14" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" />
+                <path d="M 21,-2 C 29,-4 30,11 20,14" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" />
+
+                <!-- Kontur Wajah & Jenggot Hitam Ondel-Ondel Laki-Laki -->
+                <path d="M -21,-6 L 21,-6 L 19,20 C 17,30 7,36 0,43 C -7,36 -17,30 -19,20 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2" />
+                <!-- Jenggot & Jambang Hitam -->
+                <path d="M -20,12 L -17,22 C -14,31 -6,36 0,43 C 6,36 14,31 17,22 L 20,12 L 17,20 C 13,28 5,32 0,34 C -5,32 -13,28 -17,20 Z" fill="#0F172A" />
+
+                <!-- Riasan Pipi Biru Khas Ondel-Ondel -->
+                <path d="M -16,4 L -5,4 L -5,16 L -15,15 Z" fill="#0284C7" />
+                <path d="M 16,4 L 5,4 L 5,16 L 15,15 Z" fill="#0284C7" />
+
+                <!-- Ikat Kepala / Mahkota Motif Lingkaran Hitam-Putih -->
+                <path d="M -24,-8 Q 0,-18 24,-8 L 22,-2 Q 0,-11 -22,-2 Z" fill="#94A3B8" stroke="#0F172A" stroke-width="1.8" />
+                <circle cx="0" cy="-11" r="4.2" fill="#0F172A" stroke="#FFFFFF" stroke-width="1.2" />
+                <circle cx="-11" cy="-9" r="2.3" fill="#0F172A" />
+                <circle cx="11" cy="-9" r="2.3" fill="#0F172A" />
+
+                <!-- Alis, Mata, Hidung, Kumis Melintang & Bibir -->
+                <path d="M -15,-1 Q -9,-5 -4,-1" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M 4,-1 Q 9,-5 15,-1" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" />
+                <ellipse cx="-9.5" cy="3" rx="4.2" ry="2.4" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5" />
+                <circle cx="-9.5" cy="3" r="1.6" fill="#0F172A" />
+                <ellipse cx="9.5" cy="3" rx="4.2" ry="2.4" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5" />
+                <circle cx="9.5" cy="3" r="1.6" fill="#0F172A" />
+
+                <!-- Hidung -->
+                <path d="M -2,1 L -2,12 Q 0,14 2,12 L 2,1" fill="none" stroke="#0F172A" stroke-width="1.6" />
+                <path d="M -5,12 Q -3,15 0,13 Q 3,15 5,12" fill="none" stroke="#0F172A" stroke-width="1.5" />
+
+                <!-- Kumis Hitam Tebal -->
+                <path d="M -15,19 Q -7,15 0,18 Q 7,15 15,19 Q 8,21 0,19.5 Q -8,21 -15,19 Z" fill="#0F172A" />
+                <!-- Bibir -->
+                <path d="M -6,24 Q 0,22 6,24 Q 0,27 -6,24 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4" />
+              </g>
+
+              <!-- KANAN: ONDEL-ONDEL PEREMPUAN -->
+              <g transform="translate(258, 244)">
+                <!-- Kipas Kembang Kelapa Warna-Warni -->
+                <g stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round">
+                  <line x1="-10" y1="-12" x2="-48" y2="-8" />
+                  <line x1="-8" y1="-14" x2="-44" y2="-24" />
+                  <line x1="-5" y1="-16" x2="-34" y2="-38" />
+                  <line x1="-2" y1="-17" x2="-18" y2="-48" />
+                  <line x1="0" y1="-18" x2="0" y2="-52" />
+                  <line x1="2" y1="-17" x2="18" y2="-48" />
+                  <line x1="5" y1="-16" x2="34" y2="-38" />
+                  <line x1="8" y1="-14" x2="44" y2="-24" />
+                  <line x1="10" y1="-12" x2="48" y2="-8" />
+                </g>
+                <g stroke-width="2.4" stroke-linecap="round">
+                  <line x1="-10" y1="-12" x2="-48" y2="-8" stroke="#EF4444" /><circle cx="-48" cy="-8" r="3.6" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="-8" y1="-14" x2="-44" y2="-24" stroke="#1D4ED8" /><circle cx="-44" cy="-24" r="3.6" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="-5" y1="-16" x2="-34" y2="-38" stroke="#22C55E" /><circle cx="-34" cy="-38" r="3.6" fill="#22C55E" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="-2" y1="-17" x2="-18" y2="-48" stroke="#FACC15" /><circle cx="-18" cy="-48" r="3.6" fill="#FACC15" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="0" y1="-18" x2="0" y2="-52" stroke="#1D4ED8" /><circle cx="0" cy="-52" r="3.8" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="2" y1="-17" x2="18" y2="-48" stroke="#22C55E" /><circle cx="18" cy="-48" r="3.6" fill="#22C55E" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="5" y1="-16" x2="34" y2="-38" stroke="#FACC15" /><circle cx="34" cy="-38" r="3.6" fill="#FACC15" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="8" y1="-14" x2="44" y2="-24" stroke="#EF4444" /><circle cx="44" cy="-24" r="3.6" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2" />
+                  <line x1="10" y1="-12" x2="48" y2="-8" stroke="#FACC15" /><circle cx="48" cy="-8" r="3.6" fill="#FACC15" stroke="#FFFFFF" stroke-width="1.2" />
+                </g>
+
+                <!-- Telinga Kiri & Kanan Beroutline Merah -->
+                <path d="M -21,-2 C -29,-4 -30,11 -20,14" fill="#FFFFFF" stroke="#DC2626" stroke-width="2" />
+                <path d="M 21,-2 C 29,-4 30,11 20,14" fill="#FFFFFF" stroke="#DC2626" stroke-width="2" />
+
+                <!-- Kontur Wajah Putih Beroutline Merah -->
+                <path d="M -21,-6 L 21,-6 L 18,18 C 15,28 6,34 0,36 C -6,34 -15,28 -18,18 Z" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.2" />
+
+                <!-- Riasan Pipi Biru & Ornamen Merah -->
+                <path d="M -15,5 L -5,5 L -5,16 L -14,15 Z" fill="#0284C7" />
+                <path d="M 15,5 L 5,5 L 5,16 L 14,15 Z" fill="#0284C7" />
+
+                <!-- Mahkota / Siger Putih Berhias Hati Merah di Dahi -->
+                <path d="M -24,-8 Q 0,-18 24,-8 L 22,-2 Q 0,-11 -22,-2 Z" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8" />
+                <path d="M 0,-7 C -2,-10 -5,-10 -5,-7.5 C -5,-5 0,-2.5 0,-2.5 C 0,-2.5 5,-5 5,-7.5 C 5,-10 2,-10 0,-7 Z" fill="#DC2626" />
+
+                <!-- Alis, Mata, Hidung & Bibir Merah -->
+                <path d="M -15,-1 Q -9,-5 -4,-1" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" />
+                <path d="M 4,-1 Q 9,-5 15,-1" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" />
+                <ellipse cx="-9.5" cy="3" rx="4.2" ry="2.4" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5" />
+                <circle cx="-9.5" cy="3" r="1.6" fill="#DC2626" />
+                <ellipse cx="9.5" cy="3" rx="4.2" ry="2.4" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5" />
+                <circle cx="9.5" cy="3" r="1.6" fill="#DC2626" />
+
+                <!-- Hidung -->
+                <path d="M -2,1 L -2,12 Q 0,14 2,12 L 2,1" fill="none" stroke="#DC2626" stroke-width="1.5" />
+                <path d="M -5,12 Q -3,15 0,13 Q 3,15 5,12" fill="none" stroke="#DC2626" stroke-width="1.4" />
+
+                <!-- Bibir Merah -->
+                <path d="M -7,22 Q 0,19.5 7,22 Q 0,26 -7,22 Z" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8" />
+              </g>
+
+              <!-- ============================================================ -->
+              <!-- BAWAH LINGKARAN: TEKS TEBAL "HIMPAUDI" OUTLINE PUTIH TEGAS   -->
+              <!-- ============================================================ -->
+              <text
+                x="200"
+                y="344"
+                text-anchor="middle"
+                font-family="Inter, Arial Black, Arial, sans-serif"
+                font-weight="900"
+                font-size="47"
+                letter-spacing="1.8"
+                fill="#0B0F17"
+                stroke="#FFFFFF"
+                stroke-width="8"
+                stroke-linejoin="round"
+                paint-order="stroke fill"
+              >
+                HIMPAUDI
+              </text>
+            </g>
+          </svg>
+        `;
+      }
+
+      function getLogoMarkup() {
+        if (state && state.customLogoDataUrl) {
+          return `<img src="${state.customLogoDataUrl}" alt="Logo HIMPAUDI DKI Jakarta" class="w-full h-full object-contain rounded-full bg-white" />`;
+        }
+        return getDefaultLogoSVG();
+      }
+
+      function renderAllLogos() {
+        const markup = getLogoMarkup();
+        ['headerLogoSlot', 'mobileSidebarLogoSlot', 'heroLogoSlot', 'authModalLogoSlot', 'logoSettingsPreview'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = markup;
+        });
+      }
+
+      // =========================================================================
+      // 2. DEFINISI HAK AKSES & AKUN DEMO
+      // =========================================================================
+      const ROLES = [
+        {
+          id: 'PW_DKI',
+          name: 'PW HIMPAUDI DKI Jakarta',
+          shortName: 'PW DKI Jakarta',
+          icon: '👑',
+          email: 'pw.dkijakarta@himpaudi.or.id',
+          password: 'HimpaudiDKI2026!',
+          badgeText: 'Akses Penuh Wilayah',
+          badgeClass: 'bg-emerald-100 text-emerald-800',
+          desc: 'Akses penuh: CRUD Berita, Import/Export Excel & CSV, Verifikasi KTA Anggota, Edit SPMI/RKJP, RAB, dan Cetak Dokumen.',
+          permissions: {
+            manageNews: true,
+            manageExcel: true,
+            manageMembers: true,
+            verifyMembers: true,
+            manageSpmi: true
+          }
+        },
+        {
+          id: 'PD_PC',
+          name: 'Pengurus Daerah / Cabang (PD/PC)',
+          shortName: 'PD & PC',
+          icon: '🏛️',
+          email: 'pd.cabang@himpaudi.or.id',
+          password: 'PengurusPC2026!',
+          badgeText: 'Akses Koordinasi PD/PC',
+          badgeClass: 'bg-blue-100 text-blue-800',
+          desc: 'Dapat memposting berita wilayah, mengunggah data Excel/CSV, mengelola & memverifikasi anggota PD/PC, serta mengedit SPMI/RKJP.',
+          permissions: {
+            manageNews: true,
+            manageExcel: true,
+            manageMembers: true,
+            verifyMembers: true,
+            manageSpmi: true
+          }
+        },
+        {
+          id: 'ADMIN_PAUD',
+          name: 'Admin Satuan / Lembaga PAUD',
+          shortName: 'Admin Satuan PAUD',
+          icon: '🏫',
+          email: 'admin.sekartanjung@himpaudi.or.id',
+          password: 'SekarTanjung2026!',
+          badgeText: 'Akses Lembaga & SPMI',
+          badgeClass: 'bg-amber-100 text-amber-800',
+          desc: 'Dapat mengunggah data pendidik/lembaga via Excel/CSV, menambah anggota satuan, mengisi instrumen SPMI/RKJP, dan menggunakan generator ajar.',
+          permissions: {
+            manageNews: false,
+            manageExcel: true,
+            manageMembers: true,
+            verifyMembers: false,
+            manageSpmi: true
+          }
+        },
+        {
+          id: 'ANGGOTA',
+          name: 'Anggota / Pendidik PAUD',
+          shortName: 'Anggota / Pendidik',
+          icon: '👩‍🏫',
+          email: 'pendidik.paud@himpaudi.or.id',
+          password: 'PendidikPAUD2026!',
+          badgeText: 'Akses Baca, KTA & Modul Ajar',
+          badgeClass: 'bg-slate-200 text-slate-800',
+          desc: 'Dapat membaca berita, mencetak KTA digital sendiri, menggunakan kalkulator RAB, generator surat/sertifikat, dan generator Modul Ajar PAUD.',
+          permissions: {
+            manageNews: false,
+            manageExcel: false,
+            manageMembers: false,
+            verifyMembers: false,
+            manageSpmi: false
+          }
+        }
+      ];
+
+      function createSeedData() {
+        return {
+          currentRoleId: 'PW_DKI',
+          activeTool: 'dashboard',
+          customLogoDataUrl: '',
+          newsFilter: 'Semua',
+          newsSearch: '',
+          excelTarget: 'members',
+          memberRegionFilter: 'ALL',
+          memberDiklatFilter: 'ALL',
+          memberSearch: '',
+          docPreviewMode: 'nametag',
+          news: [
+            {
+              id: 'news-1',
+              title: 'Rakerwil PW HIMPAUDI DKI Jakarta: Sinkronisasi Program 6 PD & Penjaminan Mutu PAUD',
+              category: 'Rakerwil/Muswil',
+              region: 'PW HIMPAUDI DKI Jakarta',
+              date: '2026-11-20',
+              author: 'Sekretariat & Bidang Organisasi PW',
+              summary: 'Konsolidasi pengurus wilayah dan 6 pengurus daerah se-DKI Jakarta dalam memantapkan program diklat berjenjang, pendataan NPA, dan evaluasi kinerja satuan PAUD.',
+              content:
+                'Pengurus Wilayah (PW) HIMPAUDI DKI Jakarta menyelenggarakan Rapat Kerja Wilayah (Rakerwil) bersama jajaran Pengurus Daerah (PD) Jakarta Pusat, Utara, Barat, Selatan, Timur, dan Kepulauan Seribu.\n\nAgenda utama meliputi pemutakhiran database pendidik PAUD berbasis digital, penguatan SPMI satuan PAUD/BKB PAUD, serta persiapan rangkaian Peringatan Hari Anak Nasional (HAN).'
+            },
+            {
+              id: 'news-2',
+              title: 'Pendaftaran Diklat Berjenjang Tingkat Dasar & Lanjut Pendidik PAUD DKI Jakarta',
+              category: 'Diklat Berjenjang',
+              region: 'PW & 6 PD DKI Jakarta',
+              date: '2026-11-12',
+              author: 'Bidang Diklat & Litbang HIMPAUDI',
+              summary: 'Kesempatan peningkatan kompetensi pedagogik dan profesional bagi pendidik PAUD di seluruh wilayah DKI Jakarta dengan pendampingan tugas mandiri.',
+              content:
+                'Bidang Diklat & Litbang PW HIMPAUDI DKI Jakarta membuka pendaftaran peserta Diklat Berjenjang Tingkat Dasar dan Tingkat Lanjut.\n\nPengurus Cabang (PC) dan kepala satuan PAUD dapat mengunggah daftar calon peserta secara kolektif melalui fitur Upload Excel/CSV pada sistem ini.'
+            },
+            {
+              id: 'news-3',
+              title: 'Persiapan Gebyar Peringatan Hari Anak Nasional (HAN) & Latihan Kepemimpinan Pola Perintis',
+              category: 'Peringatan HAN',
+              region: 'DKI Jakarta',
+              date: '2026-11-04',
+              author: 'Panitia HAN & Kaderisasi',
+              summary: 'Sinergi kegiatan kreatif anak usia dini bersama pendidik PAUD dan pembekalan kepemimpinan pengurus cabang.',
+              content:
+                'Dalam menyemarakkan Peringatan Hari Anak Nasional (HAN), HIMPAUDI DKI Jakarta menyiapkan festival kreativitas anak usia dini serta Latihan Kepemimpinan Pola Perintis bagi pengurus PD dan PC.'
+            },
+            {
+              id: 'news-4',
+              title: 'Panduan Evaluasi Kinerja PPM PPTM & Pengisian Instrumen SPMI Satuan PAUD',
+              category: 'Kebijakan PAUD',
+              region: 'PW HIMPAUDI DKI Jakarta',
+              date: '2026-10-25',
+              author: 'Tim Penjaminan Mutu Wilayah',
+              summary: 'Setiap satuan PAUD/BKB PAUD diharapkan melengkapi evaluasi 8 Standar Nasional PAUD sebagai dasar penyusunan RKJP dan RTL.',
+              content:
+                'Pengisian instrumen SPMI membantu satuan PAUD memetakan kekuatan layanan serta menyusun Rencana Kerja Jangka Pendek/Panjang (RKJP) dan Rencana Tindak Lanjut (RTL) yang terukur.'
+            }
+          ],
+          members: [
+            {
+              id: 'mem-1',
+              npa: '31.00.01.00012',
+              name: 'Hj. Nurhayati, M.Pd.',
+              institution: 'PW HIMPAUDI DKI Jakarta',
+              region: 'PW DKI Jakarta',
+              roleTitle: 'Pengurus Wilayah / Koordinator Mutu',
+              diklat: 'Diklat Mahir',
+              phone: '0812-8801-1101',
+              verified: 'Terverifikasi'
+            },
+            {
+              id: 'mem-2',
+              npa: '31.74.03.00145',
+              name: 'Siti Aminah, S.Pd.',
+              institution: 'BKB PAUD Sekar Tanjung',
+              region: 'PD Jakarta Selatan',
+              roleTitle: 'Kepala Satuan & Pendidik PAUD',
+              diklat: 'Diklat Lanjut',
+              phone: '0813-1920-4412',
+              verified: 'Terverifikasi'
+            },
+            {
+              id: 'mem-3',
+              npa: '31.75.02.00218',
+              name: 'Dewi Kartika Sari, S.Psi.',
+              institution: 'PAUD Melati Ceria',
+              region: 'PD Jakarta Timur',
+              roleTitle: 'Pendidik Anak Usia Dini',
+              diklat: 'Diklat Dasar',
+              phone: '0857-7712-9034',
+              verified: 'Terverifikasi'
+            },
+            {
+              id: 'mem-4',
+              npa: '31.71.01.00089',
+              name: 'Rina Marlina, S.Pd.',
+              institution: 'PD HIMPAUDI Jakarta Pusat',
+              region: 'PD Jakarta Pusat',
+              roleTitle: 'Pengurus Daerah Bidang Diklat',
+              diklat: 'Diklat Mahir',
+              phone: '0812-9034-5521',
+              verified: 'Terverifikasi'
+            },
+            {
+              id: 'mem-5',
+              npa: '31.73.04.00310',
+              name: 'Yulianti Kusuma, A.Md.',
+              institution: 'KB Tunas Bangsa',
+              region: 'PD Jakarta Barat',
+              roleTitle: 'Tenaga Kependidikan PAUD',
+              diklat: 'Belum Diklat',
+              phone: '0821-4500-7821',
+              verified: 'Menunggu Verifikasi'
+            },
+            {
+              id: 'mem-6',
+              npa: '31.72.02.00177',
+              name: 'Fitriani Wulandari, S.Pd.',
+              institution: 'TK Islam Harapan Bunda',
+              region: 'PD Jakarta Utara',
+              roleTitle: 'Pendidik PAUD',
+              diklat: 'Diklat Lanjut',
+              phone: '0813-8411-6290',
+              verified: 'Terverifikasi'
+            }
+          ],
+          institutions: [
+            {
+              id: 'inst-1',
+              npsn: '69881201',
+              name: 'BKB PAUD Sekar Tanjung',
+              region: 'Pasar Minggu / PD Jakarta Selatan',
+              teachers: 6,
+              status: 'Terakreditasi B / SPMI Baik'
+            },
+            {
+              id: 'inst-2',
+              npsn: '69884519',
+              name: 'PAUD Melati Ceria',
+              region: 'Duren Sawit / PD Jakarta Timur',
+              teachers: 8,
+              status: 'Terakreditasi A / SPMI Unggul'
+            },
+            {
+              id: 'inst-3',
+              npsn: '69889032',
+              name: 'KB Tunas Bangsa',
+              region: 'Kebon Jeruk / PD Jakarta Barat',
+              teachers: 5,
+              status: 'Proses Akreditasi / SPMI Cukup'
+            }
+          ],
+          participants: [
+            {
+              id: 'part-1',
+              regNo: 'DKL-2026-001',
+              name: 'Siti Aminah, S.Pd.',
+              eventName: 'Diklat Berjenjang Tingkat Lanjut DKI Jakarta',
+              institution: 'BKB PAUD Sekar Tanjung',
+              region: 'PD Jakarta Selatan',
+              category: 'Peserta Diklat',
+              status: 'Lulus / Bersertifikat'
+            },
+            {
+              id: 'part-2',
+              regNo: 'HAN-2026-014',
+              name: 'Dewi Kartika Sari, S.Psi.',
+              eventName: 'Gebyar Peringatan Hari Anak Nasional (HAN)',
+              institution: 'PAUD Melati Ceria',
+              region: 'PD Jakarta Timur',
+              category: 'Panitia & Pendamping Lomba',
+              status: 'Terkonfirmasi'
+            }
+          ],
+          spmiStandards: [
+            { id: 'std-1', name: '1. Standar Tingkat Pencapaian Perkembangan Anak (STPPA)', score: 4 },
+            { id: 'std-2', name: '2. Standar Isi (Kurikulum Operasional Satuan PAUD)', score: 3 },
+            { id: 'std-3', name: '3. Standar Proses (Perencanaan & Pelaksanaan Bermain-Belajar)', score: 4 },
+            { id: 'std-4', name: '4. Standar Penilaian Perkembangan Anak', score: 3 },
+            { id: 'std-5', name: '5. Standar Pendidik dan Tenaga Kependidikan (Diklat Berjenjang)', score: 3 },
+            { id: 'std-6', name: '6. Standar Sarana dan Prasarana (APE & Keamanan Lingkungan)', score: 2 },
+            { id: 'std-7', name: '7. Standar Pengelolaan (Administrasi, RKJP & Kemitraan)', score: 3 },
+            { id: 'std-8', name: '8. Standar Pembiayaan (Transparansi & Efisiensi RAB)', score: 3 }
+          ],
+          rkjp:
+            'RKJP: Meningkatkan kualifikasi PTK PAUD melalui Diklat Berjenjang, melengkapi sarana APE edukatif ramah anak, serta mengoptimalkan digitalisasi administrasi satuan PAUD dan keanggotaan HIMPAUDI.',
+          rtl:
+            'RTL: (1) Inventarisasi dan pembaruan APE indoor/outdoor pada Standar Sarpras; (2) Mengikutsertakan 2 pendidik pada Diklat Berjenjang berikutnya; (3) Evaluasi capaian perkembangan anak setiap akhir tema.',
+          rabEventName: 'Diklat Berjenjang Tingkat Dasar PW HIMPAUDI DKI Jakarta',
+          rabItems: [
+            { id: 'rab-1', label: 'Konsumsi Peserta, Narasumber & Panitia', qty: 60, unit: 'Paket', price: 35000 },
+            { id: 'rab-2', label: 'Modul Diklat, Kit Peserta & Nametag B4', qty: 60, unit: 'Set', price: 45000 },
+            { id: 'rab-3', label: 'Honor Narasumber / Fasilitator Materi', qty: 4, unit: 'Sesi', price: 750000 },
+            { id: 'rab-4', label: 'Sertifikat, Spanduk & Dokumentasi Kegiatan', qty: 1, unit: 'Paket', price: 900000 }
+          ],
+          rabBufferPercent: 10,
+          rabParticipantTarget: 60
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const seed = createSeedData();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+            return seed;
+          }
+          const parsed = JSON.parse(raw);
+          return Object.assign(createSeedData(), parsed);
+        } catch (err) {
+          console.error('Gagal memuat state:', err);
+          return createSeedData();
+        }
+      }
+
+      let state = loadState();
+      let pendingExcelRows = [];
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Gagal menyimpan state:', err);
+        }
+      }
+
+      function getCurrentRole() {
+        return ROLES.find((r) => r.id === state.currentRoleId) || ROLES[0];
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatRupiah(num) {
+        const val = Number(num) || 0;
+        return 'Rp ' + val.toLocaleString('id-ID');
+      }
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const palette = {
+          success: 'bg-emerald-800 text-white border-emerald-700',
+          error: 'bg-rose-700 text-white border-rose-600',
+          warning: 'bg-amber-700 text-white border-amber-600',
+          info: 'bg-slate-900 text-white border-slate-700'
+        };
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 ${palette[type] || palette.info}`;
+        toast.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button" class="text-white/80 hover:text-white font-bold">✕</button>`;
+        toast.querySelector('button').addEventListener('click', () => toast.remove());
+        container.appendChild(toast);
+        setTimeout(() => {
+          if (toast.parentNode) toast.remove();
+        }, 3500);
+      }
+
+      function copyPlainText(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg, 'success');
+        } catch (err) {
+          showToast('Gagal menyalin teks ke clipboard.', 'error');
+        }
+      }
+
+      // =========================================================================
+      // 3. NAVIGASI & SIMULASI PERAN AKSES
+      // =========================================================================
+      function setActiveTool(toolName) {
+        const validTools = ['dashboard', 'berita', 'excel', 'direktori', 'spmi', 'rab', 'dokumen', 'modulajar'];
+        const targetTool = validTools.includes(toolName) ? toolName : 'dashboard';
+        state.activeTool = targetTool;
+        saveState();
+
+        document.querySelectorAll('.tool-view').forEach((sec) => sec.classList.add('hidden'));
+        const activeSec = document.getElementById(`view-${targetTool}`);
+        if (activeSec) activeSec.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-tool-btn').forEach((btn) => {
+          const isAct = btn.getAttribute('data-tool') === targetTool;
+          btn.className = isAct
+            ? 'nav-tool-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-left bg-[#0B4F8A] text-white shadow-sm transition'
+            : 'nav-tool-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-slate-700 hover:bg-slate-100 transition';
+        });
+
+        closeMobileSidebar();
+        renderAll();
+      }
+
+      function openMobileSidebar() {
+        document.getElementById('sidebarNav').classList.remove('-translate-x-full');
+        document.getElementById('mobileSidebarBackdrop').classList.remove('hidden');
+      }
+
+      function closeMobileSidebar() {
+        document.getElementById('sidebarNav').classList.add('-translate-x-full');
+        document.getElementById('mobileSidebarBackdrop').classList.add('hidden');
+      }
+
+      function applyRole(roleId, label = 'Simulasi Peran') {
+        const found = ROLES.find((r) => r.id === roleId);
+        if (!found) return;
+        state.currentRoleId = found.id;
+        saveState();
+        renderAll();
+        showToast(`${label}: ${found.name}`, 'success');
+      }
+
+      function openAuthModal() {
+        const role = getCurrentRole();
+        document.getElementById('loginEmailInput').value = role.email;
+        document.getElementById('loginPasswordInput').value = '';
+        document.getElementById('loginErrorMsg').classList.add('hidden');
+        renderDemoAccountsGrid();
+        const modal = document.getElementById('authModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeAuthModal() {
+        const modal = document.getElementById('authModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function renderDemoAccountsGrid() {
+        const grid = document.getElementById('demoAccountsGrid');
+        grid.innerHTML = ROLES.map((r) => {
+          const isCur = r.id === state.currentRoleId;
+          return `
+            <div class="p-3.5 rounded-2xl border ${isCur ? 'border-blue-600 bg-blue-50/50' : 'border-slate-200 bg-white'} space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-lg shrink-0">${r.icon}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(r.name)}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${escapeHtml(r.email)}</div>
+                  </div>
+                </div>
+                ${isCur ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-800 text-white shrink-0">Aktif</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+                Password: <code class="font-bold text-slate-900">${escapeHtml(r.password)}</code>
+              </div>
+              <button
+                type="button"
+                data-fill-login="${r.id}"
+                class="w-full py-1.5 px-3 rounded-xl text-xs font-bold bg-blue-800 hover:bg-blue-900 text-white transition"
+              >
+                Isi Otomatis &amp; Masuk
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-fill-login]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const role = ROLES.find((r) => r.id === btn.getAttribute('data-fill-login'));
+            if (!role) return;
+            document.getElementById('loginEmailInput').value = role.email;
+            document.getElementById('loginPasswordInput').value = role.password;
+            applyRole(role.id, 'Login Akun Demo');
+            closeAuthModal();
+          });
+        });
+      }
+
+      function renderRoleUI() {
+        const role = getCurrentRole();
+        document.getElementById('headerRoleLabel').textContent = role.shortName;
+        document.getElementById('headerUserEmail').textContent = role.email;
+        document.getElementById('bannerRoleIcon').textContent = role.icon;
+        document.getElementById('bannerRoleName').textContent = role.name;
+        const badge = document.getElementById('bannerRoleBadge');
+        badge.textContent = role.badgeText;
+        badge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${role.badgeClass}`;
+        document.getElementById('bannerRoleDesc').textContent = role.desc;
+
+        const quickList = document.getElementById('quickRoleList');
+        quickList.innerHTML = ROLES.map((r) => {
+          const active = r.id === role.id;
+          return `
+            <button
+              type="button"
+              data-quick-role="${r.id}"
+              class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs transition ${
+                active
+                  ? 'bg-blue-50 border border-blue-300 font-bold text-blue-950'
+                  : 'bg-slate-50 hover:bg-slate-100 border border-transparent text-slate-700 font-medium'
+              }"
+            >
+              <span class="flex items-center gap-2 truncate">
+                <span>${r.icon}</span>
+                <span class="truncate">${escapeHtml(r.shortName)}</span>
+              </span>
+              ${active ? '<span class="w-2 h-2 rounded-full bg-blue-700 shrink-0"></span>' : ''}
+            </button>
+          `;
+        }).join('');
+
+        quickList.querySelectorAll('[data-quick-role]').forEach((btn) => {
+          btn.addEventListener('click', () => applyRole(btn.getAttribute('data-quick-role'), 'Simulasi Peran'));
+        });
+      }
+
+      // =========================================================================
+      // 4. DASHBOARD & BERITA TERKINI
+      // =========================================================================
+      function calculateSpmiPercent() {
+        if (!state.spmiStandards.length) return 0;
+        const total = state.spmiStandards.reduce((acc, s) => acc + (Number(s.score) || 0), 0);
+        const max = state.spmiStandards.length * 4;
+        return Math.round((total / max) * 100);
+      }
+
+      function renderDashboard() {
+        document.getElementById('kpiMembers').textContent = state.members.length;
+        document.getElementById('kpiUnits').textContent = state.institutions.length;
+        document.getElementById('kpiParticipants').textContent = state.participants.length;
+        document.getElementById('kpiSpmi').textContent = calculateSpmiPercent() + '%';
+        document.getElementById('badgeNewsCount').textContent = state.news.length;
+
+        const recentBox = document.getElementById('dashboardRecentNews');
+        recentBox.innerHTML = state.news
+          .slice(0, 3)
+          .map(
+            (n) => `
+          <div class="p-3 rounded-xl border border-slate-100 hover:border-blue-300 hover:bg-blue-50/40 cursor-pointer transition" data-open-news="${n.id}">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-bold text-blue-800">${escapeHtml(n.category)}</span>
+              <span class="text-slate-400">${escapeHtml(n.date)}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900 mt-1 line-clamp-2">${escapeHtml(n.title)}</div>
+          </div>
+        `
+          )
+          .join('');
+
+        recentBox.querySelectorAll('[data-open-news]').forEach((el) => {
+          el.addEventListener('click', () => openNewsDetail(el.getAttribute('data-open-news')));
+        });
+      }
+
+      function renderNews() {
+        const cats = ['Semua', 'Rakerwil/Muswil', 'Diklat Berjenjang', 'Peringatan HAN', 'Kebijakan PAUD', 'Kegiatan PD/PC'];
+        const filterBox = document.getElementById('newsCategoryFilters');
+        filterBox.innerHTML = cats
+          .map((cat) => {
+            const act = state.newsFilter === cat;
+            return `
+            <button type="button" data-news-cat="${cat}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+              act ? 'bg-blue-800 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+            }">${escapeHtml(cat)}</button>
+          `;
+          })
+          .join('');
+
+        filterBox.querySelectorAll('[data-news-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.newsFilter = btn.getAttribute('data-news-cat');
+            saveState();
+            renderNews();
+          });
+        });
+
+        const q = state.newsSearch.trim().toLowerCase();
+        const filtered = state.news.filter((n) => {
+          const okCat = state.newsFilter === 'Semua' || n.category === state.newsFilter;
+          const okQ =
+            !q ||
+            n.title.toLowerCase().includes(q) ||
+            n.summary.toLowerCase().includes(q) ||
+            n.content.toLowerCase().includes(q);
+          return okCat && okQ;
+        });
+
+        const role = getCurrentRole();
+        const container = document.getElementById('newsListContainer');
+
+        if (!filtered.length) {
+          container.innerHTML = `
+            <div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs sm:text-sm text-slate-500">
+              Tidak ada berita yang sesuai dengan filter atau pencarian.
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered
+          .map(
+            (n) => `
+          <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4 hover:border-blue-300 transition">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span class="font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900">${escapeHtml(n.category)}</span>
+                <span class="text-slate-500 font-medium">${escapeHtml(n.date)} • ${escapeHtml(n.region)}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(n.title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(n.summary)}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-500 truncate">Oleh: ${escapeHtml(n.author)}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-read-news="${n.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-900">
+                  Baca
+                </button>
+                ${
+                  role.permissions.manageNews
+                    ? `
+                  <button type="button" data-edit-news="${n.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800">Edit</button>
+                  <button type="button" data-del-news="${n.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700">Hapus</button>
+                `
+                    : ''
+                }
+              </div>
+            </div>
+          </article>
+        `
+          )
+          .join('');
+
+        container.querySelectorAll('[data-read-news]').forEach((btn) => {
+          btn.addEventListener('click', () => openNewsDetail(btn.getAttribute('data-read-news')));
+        });
+        container.querySelectorAll('[data-edit-news]').forEach((btn) => {
+          btn.addEventListener('click', () => startEditNews(btn.getAttribute('data-edit-news')));
+        });
+        container.querySelectorAll('[data-del-news]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.news = state.news.filter((x) => x.id !== btn.getAttribute('data-del-news'));
+            saveState();
+            renderAll();
+            showToast('Berita berhasil dihapus.', 'info');
+          });
+        });
+      }
+
+      function openNewsDetail(id) {
+        const item = state.news.find((n) => n.id === id);
+        if (!item) return;
+        document.getElementById('detailNewsCategory').textContent = item.category;
+        document.getElementById('detailNewsRegion').textContent = item.region;
+        document.getElementById('detailNewsTitle').textContent = item.title;
+        document.getElementById('detailNewsMeta').textContent = `Tanggal: ${item.date} • Penulis: ${item.author}`;
+        document.getElementById('detailNewsSummary').textContent = item.summary;
+        document.getElementById('detailNewsContent').textContent = item.content;
+        const modal = document.getElementById('newsDetailModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeNewsDetail() {
+        const modal = document.getElementById('newsDetailModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function startEditNews(id) {
+        const item = state.news.find((n) => n.id === id);
+        if (!item) return;
+        document.getElementById('newsEditId').value = item.id;
+        document.getElementById('newsTitle').value = item.title;
+        document.getElementById('newsCategory').value = item.category;
+        document.getElementById('newsRegion').value = item.region;
+        document.getElementById('newsDate').value = item.date;
+        document.getElementById('newsAuthor').value = item.author;
+        document.getElementById('newsSummary').value = item.summary;
+        document.getElementById('newsContent').value = item.content;
+        document.getElementById('newsFormTitle').textContent = 'Edit Berita Organisasi';
+        const card = document.getElementById('newsComposerCard');
+        card.classList.remove('hidden');
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function resetNewsForm() {
+        document.getElementById('newsEditId').value = '';
+        document.getElementById('newsTitle').value = '';
+        document.getElementById('newsCategory').value = 'Rakerwil/Muswil';
+        document.getElementById('newsRegion').value = 'PW HIMPAUDI DKI Jakarta';
+        document.getElementById('newsDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('newsAuthor').value = getCurrentRole().name;
+        document.getElementById('newsSummary').value = '';
+        document.getElementById('newsContent').value = '';
+        document.getElementById('newsFormTitle').textContent = 'Publikasikan Berita Organisasi';
+      }
+
+      // =========================================================================
+      // 5. MODUL UPLOAD & EXPORT EXCEL (.XLSX/.XLS) & CSV (SHEETJS + FALLBACK)
+      // =========================================================================
+      const EXCEL_SCHEMAS = {
+        members: {
+          title: 'Database Pendidik & Anggota PAUD',
+          filename: 'Template_Anggota_HIMPAUDI_DKI',
+          columns: [
+            { key: 'npa', label: 'NPA', aliases: ['npa', 'nomor pokok anggota', 'no anggota', 'id anggota'] },
+            { key: 'name', label: 'Nama', aliases: ['nama', 'nama lengkap', 'nama pendidik', 'nama anggota'] },
+            { key: 'institution', label: 'Satuan/Lembaga PAUD', aliases: ['satuan/lembaga paud', 'satuan paud', 'lembaga', 'nama lembaga', 'paud'] },
+            { key: 'region', label: 'Wilayah PD/PC', aliases: ['wilayah pd/pc', 'wilayah', 'pd', 'pc', 'kota'] },
+            { key: 'roleTitle', label: 'Jabatan', aliases: ['jabatan', 'peran', 'tugas'] },
+            { key: 'diklat', label: 'Status Diklat', aliases: ['status diklat', 'diklat', 'jenjang diklat'] },
+            { key: 'phone', label: 'No. HP', aliases: ['no. hp', 'no hp', 'hp', 'telepon', 'whatsapp', 'wa'] }
+          ],
+          sampleRows: [
+            {
+              NPA: '31.74.05.00401',
+              Nama: 'Ratna Dewi Anggraini, S.Pd.',
+              'Satuan/Lembaga PAUD': 'BKB PAUD Sekar Tanjung',
+              'Wilayah PD/PC': 'PD Jakarta Selatan',
+              Jabatan: 'Pendidik PAUD',
+              'Status Diklat': 'Diklat Dasar',
+              'No. HP': '0812-3344-5566'
+            },
+            {
+              NPA: '31.75.01.00402',
+              Nama: 'Nurul Hidayah, S.Pd.AUD',
+              'Satuan/Lembaga PAUD': 'PAUD Permata Bunda',
+              'Wilayah PD/PC': 'PD Jakarta Timur',
+              Jabatan: 'Kepala Satuan PAUD',
+              'Status Diklat': 'Diklat Lanjut',
+              'No. HP': '0813-7788-9900'
+            }
+          ]
+        },
+        institutions: {
+          title: 'Data Satuan / Lembaga PAUD',
+          filename: 'Template_Satuan_PAUD_DKI',
+          columns: [
+            { key: 'npsn', label: 'NPSN', aliases: ['npsn', 'kode lembaga', 'nomor statistik'] },
+            { key: 'name', label: 'Nama Lembaga', aliases: ['nama lembaga', 'satuan paud', 'nama satuan', 'lembaga'] },
+            { key: 'region', label: 'Kecamatan/Kota Administrasi', aliases: ['kecamatan/kota administrasi', 'kecamatan', 'kota', 'wilayah'] },
+            { key: 'teachers', label: 'Jumlah Guru', aliases: ['jumlah guru', 'guru', 'jumlah ptk'] },
+            { key: 'status', label: 'Status Akreditasi/SPMI', aliases: ['status akreditasi/spmi', 'akreditasi', 'spmi', 'status'] }
+          ],
+          sampleRows: [
+            {
+              NPSN: '69901122',
+              'Nama Lembaga': 'BKB PAUD Melati Putih',
+              'Kecamatan/Kota Administrasi': 'Cilandak / PD Jakarta Selatan',
+              'Jumlah Guru': 5,
+              'Status Akreditasi/SPMI': 'Terakreditasi B / SPMI Baik'
+            },
+            {
+              NPSN: '69903344',
+              'Nama Lembaga': 'TK Islam Al-Azhar Ceria',
+              'Kecamatan/Kota Administrasi': 'Menteng / PD Jakarta Pusat',
+              'Jumlah Guru': 9,
+              'Status Akreditasi/SPMI': 'Terakreditasi A / SPMI Unggul'
+            }
+          ]
+        },
+        participants: {
+          title: 'Data Peserta Kegiatan / Diklat / Lomba',
+          filename: 'Template_Peserta_Kegiatan_HIMPAUDI',
+          columns: [
+            { key: 'regNo', label: 'No Peserta', aliases: ['no peserta', 'nomor peserta', 'kode peserta', 'no'] },
+            { key: 'name', label: 'Nama Peserta', aliases: ['nama peserta', 'nama', 'nama lengkap'] },
+            { key: 'eventName', label: 'Nama Kegiatan', aliases: ['nama kegiatan', 'kegiatan', 'diklat', 'lomba'] },
+            { key: 'institution', label: 'Lembaga Asal', aliases: ['lembaga asal', 'satuan paud', 'lembaga'] },
+            { key: 'region', label: 'Wilayah PD/PC', aliases: ['wilayah pd/pc', 'wilayah', 'pd', 'pc'] },
+            { key: 'category', label: 'Kategori', aliases: ['kategori', 'peran', 'jenis'] },
+            { key: 'status', label: 'Status', aliases: ['status', 'keterangan', 'hasil'] }
+          ],
+          sampleRows: [
+            {
+              'No Peserta': 'DKL-2026-101',
+              'Nama Peserta': 'Sri Wahyuni, S.Pd.',
+              'Nama Kegiatan': 'Diklat Berjenjang Tingkat Dasar DKI Jakarta',
+              'Lembaga Asal': 'PAUD Cendekia',
+              'Wilayah PD/PC': 'PD Jakarta Barat',
+              Kategori: 'Peserta Diklat',
+              Status: 'Terkonfirmasi'
+            },
+            {
+              'No Peserta': 'HAN-2026-102',
+              'Nama Peserta': 'Lina Marlina, S.Pd.',
+              'Nama Kegiatan': 'Lomba Kreativitas Guru PAUD HAN',
+              'Lembaga Asal': 'BKB PAUD Sekar Tanjung',
+              'Wilayah PD/PC': 'PD Jakarta Selatan',
+              Kategori: 'Peserta Lomba',
+              Status: 'Terdaftar'
+            }
+          ]
+        }
+      };
+
+      // Parser CSV bawaan sebagai fallback jika SheetJS belum dimuat atau untuk file CSV standar
+      function parseCsvFallback(text) {
+        const lines = text
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n')
+          .split('\n')
+          .filter((l) => l.trim().length > 0);
+        if (lines.length < 2) return [];
+
+        const delimiter = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+        const splitRow = (row) => {
+          const out = [];
+          let cur = '';
+          let inQuotes = false;
+          for (let i = 0; i < row.length; i++) {
+            const ch = row[i];
+            if (ch === '"') {
+              if (inQuotes && row[i + 1] === '"') {
+                cur += '"';
+                i++;
+              } else {
+                inQuotes = !inQuotes;
+              }
+            } else if (ch === delimiter && !inQuotes) {
+              out.push(cur.trim());
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+          out.push(cur.trim());
+          return out;
+        };
+
+        const headers = splitRow(lines[0]);
+        return lines.slice(1).map((line) => {
+          const vals = splitRow(line);
+          const obj = {};
+          headers.forEach((h, idx) => {
+            obj[h] = vals[idx] ?? '';
+          });
+          return obj;
+        });
+      }
+
+      function mapRawRowsToTarget(rawRows, targetKey) {
+        const schema = EXCEL_SCHEMAS[targetKey];
+        if (!schema) return [];
+
+        return rawRows
+          .map((raw, idx) => {
+            const normalizedEntries = Object.entries(raw).map(([k, v]) => [String(k).trim().toLowerCase(), v]);
+            const mapped = {};
+
+            schema.columns.forEach((col) => {
+              const found = normalizedEntries.find(([lowKey]) => col.aliases.includes(lowKey));
+              mapped[col.key] = found ? String(found[1] ?? '').trim() : '';
+            });
+
+            if (targetKey === 'members') {
+              if (!mapped.name && !mapped.institution) return null;
+              return {
+                id: 'mem-imp-' + Date.now() + '-' + idx,
+                npa: mapped.npa || `31.00.99.${String(100 + idx).padStart(5, '0')}`,
+                name: mapped.name || 'Pendidik PAUD',
+                institution: mapped.institution || 'Satuan PAUD DKI Jakarta',
+                region: mapped.region || 'PW DKI Jakarta',
+                roleTitle: mapped.roleTitle || 'Pendidik PAUD',
+                diklat: mapped.diklat || 'Diklat Dasar',
+                phone: mapped.phone || '-',
+                verified: 'Terverifikasi'
+              };
+            }
+
+            if (targetKey === 'institutions') {
+              if (!mapped.name && !mapped.npsn) return null;
+              return {
+                id: 'inst-imp-' + Date.now() + '-' + idx,
+                npsn: mapped.npsn || String(69900000 + idx),
+                name: mapped.name || 'Satuan PAUD',
+                region: mapped.region || 'DKI Jakarta',
+                teachers: Number(mapped.teachers) || 4,
+                status: mapped.status || 'Terdaftar / SPMI Baik'
+              };
+            }
+
+            if (targetKey === 'participants') {
+              if (!mapped.name) return null;
+              return {
+                id: 'part-imp-' + Date.now() + '-' + idx,
+                regNo: mapped.regNo || `KEG-2026-${String(200 + idx)}`,
+                name: mapped.name,
+                eventName: mapped.eventName || 'Kegiatan HIMPAUDI DKI Jakarta',
+                institution: mapped.institution || 'Satuan PAUD',
+                region: mapped.region || 'PW DKI Jakarta',
+                category: mapped.category || 'Peserta',
+                status: mapped.status || 'Terkonfirmasi'
+              };
+            }
+            return null;
+          })
+          .filter(Boolean);
+      }
+
+      function handleSpreadsheetFile(file) {
+        if (!file) return;
+        const role = getCurrentRole();
+        if (!role.permissions.manageExcel) {
+          showToast('Peran Anggota belum memiliki izin import Excel/CSV. Ganti peran ke PW, PD/PC, atau Admin Lembaga.', 'warning');
+          return;
+        }
+
+        const ext = file.name.split('.').pop().toLowerCase();
+        const reader = new FileReader();
+
+        reader.onload = (e) => {
+          try {
+            let rawRows = [];
+            if (typeof window.XLSX !== 'undefined') {
+              const data = new Uint8Array(e.target.result);
+              const workbook = window.XLSX.read(data, { type: 'array' });
+              const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+              rawRows = window.XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+            } else if (ext === 'csv') {
+              const textDecoder = new TextDecoder('utf-8');
+              rawRows = parseCsvFallback(textDecoder.decode(e.target.result));
+            } else {
+              showToast('Library Excel belum siap, silakan unggah file berformat .csv.', 'warning');
+              return;
+            }
+
+            const mapped = mapRawRowsToTarget(rawRows, state.excelTarget);
+            if (!mapped.length) {
+              showToast('Tidak ditemukan baris data valid. Pastikan nama kolom sesuai template.', 'error');
+              return;
+            }
+
+            pendingExcelRows = mapped;
+            const infoBadge = document.getElementById('uploadedFileInfo');
+            infoBadge.classList.remove('hidden');
+            infoBadge.querySelector('span').textContent = `File: ${file.name} • ${mapped.length} baris valid terbaca`;
+
+            renderExcelPreview();
+            showToast(`Berhasil membaca ${mapped.length} baris dari ${file.name}`, 'success');
+          } catch (err) {
+            console.error(err);
+            showToast('Gagal memproses file Excel/CSV. Periksa format file.', 'error');
+          }
+        };
+
+        reader.readAsArrayBuffer(file);
+      }
+
+      function renderExcelPreview() {
+        const sec = document.getElementById('excelPreviewSection');
+        if (!pendingExcelRows.length) {
+          sec.classList.add('hidden');
+          return;
+        }
+
+        sec.classList.remove('hidden');
+        const schema = EXCEL_SCHEMAS[state.excelTarget];
+        document.getElementById('excelPreviewSummary').textContent = `Pratinjau ${pendingExcelRows.length} Baris Siap Disimpan ke "${schema.title}"`;
+
+        const head = document.getElementById('excelPreviewHead');
+        head.innerHTML = `<tr>${schema.columns.map((c) => `<th class="py-2.5 px-3">${escapeHtml(c.label)}</th>`).join('')}</tr>`;
+
+        const body = document.getElementById('excelPreviewBody');
+        body.innerHTML = pendingExcelRows
+          .slice(0, 50)
+          .map(
+            (row) =>
+              `<tr>${schema.columns.map((c) => `<td class="py-2 px-3 text-slate-700">${escapeHtml(row[c.key] ?? '')}</td>`).join('')}</tr>`
+          )
+          .join('');
+      }
+
+      function downloadSpreadsheet(rows, filenameBase, format = 'xlsx') {
+        try {
+          if (format === 'xlsx' && typeof window.XLSX !== 'undefined') {
+            const ws = window.XLSX.utils.json_to_sheet(rows);
+            const wb = window.XLSX.utils.book_new();
+            window.XLSX.utils.book_append_sheet(wb, ws, 'Data_HIMPAUDI');
+            window.XLSX.writeFile(wb, `${filenameBase}.xlsx`);
+            showToast(`Berhasil mengunduh ${filenameBase}.xlsx`, 'success');
+            return;
+          }
+
+          // CSV Export
+          if (!rows.length) return;
+          const headers = Object.keys(rows[0]);
+          const csvLines = [
+            headers.join(','),
+            ...rows.map((r) =>
+              headers
+                .map((h) => {
+                  const val = String(r[h] ?? '').replace(/"/g, '""');
+                  return `"${val}"`;
+                })
+                .join(',')
+            )
+          ];
+          const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${filenameBase}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(`Berhasil mengunduh ${filenameBase}.csv`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal mengekspor file.', 'error');
+        }
+      }
+
+      function renderExcelModule() {
+        document.getElementById('countTargetMembers').textContent = `${state.members.length} baris`;
+        document.getElementById('countTargetInstitutions').textContent = `${state.institutions.length} baris`;
+        document.getElementById('countTargetParticipants').textContent = `${state.participants.length} baris`;
+
+        document.querySelectorAll('.excel-target-btn').forEach((btn) => {
+          const isAct = btn.getAttribute('data-excel-target') === state.excelTarget;
+          btn.className = isAct
+            ? 'excel-target-btn p-4 rounded-2xl border-2 border-blue-700 bg-blue-50/60 text-left shadow-xs transition'
+            : 'excel-target-btn p-4 rounded-2xl border-2 border-slate-200 hover:border-blue-300 bg-white text-left transition';
+        });
+
+        const schema = EXCEL_SCHEMAS[state.excelTarget];
+        document.getElementById('activeTargetTableTitle').textContent = `Data Tersimpan: ${schema.title}`;
+
+        const dataList = state[state.excelTarget] || [];
+        document.getElementById('activeTargetHead').innerHTML = `<tr>${schema.columns
+          .map((c) => `<th class="py-2.5 px-3">${escapeHtml(c.label)}</th>`)
+          .join('')}</tr>`;
+
+        const tbody = document.getElementById('activeTargetBody');
+        if (!dataList.length) {
+          tbody.innerHTML = `<tr><td colspan="${schema.columns.length}" class="py-6 px-3 text-center text-slate-500">Belum ada data tersimpan.</td></tr>`;
+        } else {
+          tbody.innerHTML = dataList
+            .map(
+              (row) =>
+                `<tr class="hover:bg-slate-50">${schema.columns
+                  .map((c) => `<td class="py-2 px-3 text-slate-700">${escapeHtml(row[c.key] ?? '')}</td>`)
+                  .join('')}</tr>`
+            )
+            .join('');
+        }
+      }
+
+      // =========================================================================
+      // 6. DIREKTORI ANGGOTA, LEMBAGA & KARTU TANDA ANGGOTA (KTA) DIGITAL
+      // =========================================================================
+      function renderDirectory() {
+        const q = state.memberSearch.trim().toLowerCase();
+        const list = state.members.filter((m) => {
+          const okReg = state.memberRegionFilter === 'ALL' || m.region === state.memberRegionFilter;
+          const okDik = state.memberDiklatFilter === 'ALL' || m.diklat === state.memberDiklatFilter;
+          const okQ =
+            !q ||
+            m.npa.toLowerCase().includes(q) ||
+            m.name.toLowerCase().includes(q) ||
+            m.institution.toLowerCase().includes(q) ||
+            m.region.toLowerCase().includes(q);
+          return okReg && okDik && okQ;
+        });
+
+        document.getElementById('memberCountLabel').textContent = `${list.length} dari ${state.members.length} anggota`;
+        const role = getCurrentRole();
+        const tbody = document.getElementById('memberTableBody');
+
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-8 px-4 text-center text-slate-500">Tidak ada anggota yang sesuai filter.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list
+          .map(
+            (m) => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4">
+              <div class="text-[11px] font-mono font-bold text-blue-800">NPA: ${escapeHtml(m.npa)}</div>
+              <div class="font-bold text-slate-900">${escapeHtml(m.name)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(m.roleTitle)}</div>
+            </td>
+            <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(m.institution)}</td>
+            <td class="py-3 px-4 text-slate-600">${escapeHtml(m.region)}</td>
+            <td class="py-3 px-4">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(m.diklat)}</span>
+              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(m.phone || '-')}</div>
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                m.verified === 'Terverifikasi' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+              }">${escapeHtml(m.verified)}</span>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+              <button type="button" data-open-kta="${m.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-800 hover:bg-blue-900 text-white">
+                🪪 KTA
+              </button>
+              ${
+                role.permissions.verifyMembers
+                  ? `<button type="button" data-toggle-verify="${m.id}" class="px-2 py-1 rounded-lg text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200">✓ Verif</button>`
+                  : ''
+              }
+              ${
+                role.permissions.manageMembers
+                  ? `<button type="button" data-del-mem="${m.id}" class="px-2 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700">Hapus</button>`
+                  : ''
+              }
+            </td>
+          </tr>
+        `
+          )
+          .join('');
+
+        tbody.querySelectorAll('[data-open-kta]').forEach((btn) => {
+          btn.addEventListener('click', () => openKtaModal(btn.getAttribute('data-open-kta')));
+        });
+
+        tbody.querySelectorAll('[data-toggle-verify]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = state.members.find((x) => x.id === btn.getAttribute('data-toggle-verify'));
+            if (!target) return;
+            target.verified = target.verified === 'Terverifikasi' ? 'Menunggu Verifikasi' : 'Terverifikasi';
+            saveState();
+            renderDirectory();
+            showToast(`Status KTA ${target.name}: ${target.verified}`, 'success');
+          });
+        });
+
+        tbody.querySelectorAll('[data-del-mem]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.members = state.members.filter((x) => x.id !== btn.getAttribute('data-del-mem'));
+            saveState();
+            renderAll();
+            showToast('Data anggota dihapus.', 'info');
+          });
+        });
+      }
+
+      function openKtaModal(memberId) {
+        const m = state.members.find((x) => x.id === memberId);
+        if (!m) return;
+
+        const ktaHtml = `
+          <div class="rounded-2xl overflow-hidden border-2 border-amber-400 shadow-lg bg-gradient-to-br from-slate-900 via-blue-950 to-teal-900 text-white p-5 space-y-4">
+            <div class="flex items-center justify-between gap-3 border-b border-white/15 pb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 ring-2 ring-amber-400 bg-white">${getLogoMarkup()}</div>
+                <div>
+                  <div class="text-xs font-extrabold tracking-wider text-amber-300">KARTU TANDA ANGGOTA (KTA)</div>
+                  <div class="text-sm font-extrabold">PW HIMPAUDI DKI JAKARTA</div>
+                  <div class="text-[11px] text-blue-200">${escapeHtml(m.region)}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-400 text-slate-950">
+                ${escapeHtml(m.verified)}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 items-center">
+              <div class="col-span-2 space-y-1.5 text-xs">
+                <div>
+                  <div class="text-[10px] uppercase text-blue-300">Nomor Pokok Anggota (NPA)</div>
+                  <div class="font-mono font-extrabold text-sm text-amber-300">${escapeHtml(m.npa)}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase text-blue-300">Nama Lengkap</div>
+                  <div class="font-extrabold text-base">${escapeHtml(m.name)}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase text-blue-300">Satuan / Lembaga PAUD</div>
+                  <div class="font-semibold text-white">${escapeHtml(m.institution)}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase text-blue-300">Kompetensi &amp; Jabatan</div>
+                  <div class="text-blue-100">${escapeHtml(m.diklat)} • ${escapeHtml(m.roleTitle)}</div>
+                </div>
+              </div>
+
+              <!-- Simulasi QR Verifikasi -->
+              <div class="flex flex-col items-center justify-center bg-white p-2.5 rounded-xl text-slate-900">
+                <svg viewBox="0 0 64 64" class="w-20 h-20">
+                  <rect width="64" height="64" fill="#fff"/>
+                  <rect x="4" y="4" width="18" height="18" fill="#0f172a"/><rect x="8" y="8" width="10" height="10" fill="#fff"/><rect x="10" y="10" width="6" height="6" fill="#0f172a"/>
+                  <rect x="42" y="4" width="18" height="18" fill="#0f172a"/><rect x="46" y="8" width="10" height="10" fill="#fff"/><rect x="48" y="10" width="6" height="6" fill="#0f172a"/>
+                  <rect x="4" y="42" width="18" height="18" fill="#0f172a"/><rect x="8" y="46" width="10" height="10" fill="#fff"/><rect x="10" y="48" width="6" height="6" fill="#0f172a"/>
+                  <rect x="28" y="8" width="6" height="6" fill="#1e3a8a"/><rect x="26" y="20" width="12" height="6" fill="#0f766e"/><rect x="28" y="32" width="8" height="8" fill="#0f172a"/><rect x="42" y="30" width="16" height="6" fill="#1e3a8a"/><rect x="28" y="46" width="10" height="12" fill="#0f172a"/><rect x="44" y="44" width="14" height="14" fill="#0f766e"/>
+                </svg>
+                <span class="text-[9px] font-extrabold mt-1 text-slate-700">VALIDASI KTA</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('ktaCardRenderArea').innerHTML = ktaHtml;
+        const modal = document.getElementById('ktaModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeKtaModal() {
+        const modal = document.getElementById('ktaModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // =========================================================================
+      // 7. EVALUASI SPMI, RKJP & RENCANA TINDAK LANJUT (RTL)
+      // =========================================================================
+      function renderSpmi() {
+        const pct = calculateSpmiPercent();
+        let predikat = 'Perlu Pembinaan';
+        if (pct >= 85) predikat = 'Unggul (A)';
+        else if (pct >= 70) predikat = 'Baik (B)';
+        else if (pct >= 55) predikat = 'Cukup (C)';
+
+        document.getElementById('spmiScoreHeadline').textContent = `${pct}% • ${predikat}`;
+        document.getElementById('spmiStatusBadge').textContent = `Predikat Mutu: ${predikat}`;
+        document.getElementById('spmiProgressBar').style.width = `${pct}%`;
+
+        const role = getCurrentRole();
+        const listEl = document.getElementById('spmiStandardsList');
+
+        listEl.innerHTML = state.spmiStandards
+          .map(
+            (std) => `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="text-xs sm:text-sm font-bold text-slate-800">${escapeHtml(std.name)}</div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${[1, 2, 3, 4]
+                .map((val) => {
+                  const active = Number(std.score) === val;
+                  return `
+                  <button
+                    type="button"
+                    data-std-id="${std.id}"
+                    data-std-val="${val}"
+                    class="w-8 h-8 rounded-lg text-xs font-extrabold transition ${
+                      active
+                        ? 'bg-blue-800 text-white shadow-xs'
+                        : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
+                    }"
+                  >${val}</button>
+                `;
+                })
+                .join('')}
+            </div>
+          </div>
+        `
+          )
+          .join('');
+
+        listEl.querySelectorAll('[data-std-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!role.permissions.manageSpmi) {
+              showToast('Peran Anggota hanya dapat melihat skor SPMI. Ganti ke Admin Lembaga, PD/PC, atau PW.', 'warning');
+              return;
+            }
+            const item = state.spmiStandards.find((s) => s.id === btn.getAttribute('data-std-id'));
+            if (item) {
+              item.score = Number(btn.getAttribute('data-std-val'));
+              saveState();
+              renderDashboard();
+              renderSpmi();
+            }
+          });
+        });
+
+        document.getElementById('rkjpText').value = state.rkjp;
+        document.getElementById('rtlText').value = state.rtl;
+      }
+
+      function autoGenerateRkjpRtl() {
+        const lowest = [...state.spmiStandards].sort((a, b) => a.score - b.score).slice(0, 3);
+        const pct = calculateSpmiPercent();
+
+        const generatedRkjp = `RKJP (${new Date().getFullYear()}/${new Date().getFullYear() + 1}) — Capaian SPMI Saat Ini ${pct}%:\n1. Penguatan prioritas pada ${lowest.map((x) => x.name.replace(/^\d+\.\s*/, '')).join(', ')}.\n2. Peningkatan partisipasi PTK PAUD dalam Diklat Berjenjang HIMPAUDI DKI Jakarta.\n3. Pemutakhiran berkala data anggota (NPA) dan satuan PAUD melalui SIM-HIMPAUDI.`;
+
+        const generatedRtl = `RENCANA TINDAK LANJUT (RTL) EVALUASI KINERJA:\n` +
+          lowest
+            .map(
+              (item, i) =>
+                `${i + 1}. [${item.name}] (Skor ${item.score}/4) -> Melaksanakan pendampingan teknis bersama Pengurus Cabang/Daerah dan menyusun dokumen bukti fisik standar dalam 30 hari kerja.`
+            )
+            .join('\n');
+
+        state.rkjp = generatedRkjp;
+        state.rtl = generatedRtl;
+        saveState();
+        renderSpmi();
+        showToast('Rekomendasi RKJP & RTL berhasil disusun otomatis berdasarkan skor SPMI!', 'success');
+      }
+
+      // =========================================================================
+      // 8. KALKULATOR RAB KEGIATAN & ANALISA HPP
+      // =========================================================================
+      function renderRab() {
+        document.getElementById('rabEventName').value = state.rabEventName;
+        const tbody = document.getElementById('rabTableBody');
+        let subtotal = 0;
+
+        if (!state.rabItems.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 px-4 text-center text-slate-500">Belum ada komponen RAB.</td></tr>`;
+        } else {
+          tbody.innerHTML = state.rabItems
+            .map((it) => {
+              const rowTot = (Number(it.qty) || 0) * (Number(it.price) || 0);
+              subtotal += rowTot;
+              return `
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(it.label)}</td>
+                <td class="py-3 px-4 text-slate-600">${Number(it.qty)} ${escapeHtml(it.unit)}</td>
+                <td class="py-3 px-4 text-slate-700">${formatRupiah(it.price)}</td>
+                <td class="py-3 px-4 font-bold text-slate-900">${formatRupiah(rowTot)}</td>
+                <td class="py-3 px-4 text-right">
+                  <button type="button" data-del-rab="${it.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700">Hapus</button>
+                </td>
+              </tr>
+            `;
+            })
+            .join('');
+        }
+
+        const pct = Math.max(0, Math.min(50, Number(state.rabBufferPercent) || 0));
+        const grandTotal = Math.round(subtotal + (subtotal * pct) / 100);
+        const targetParticipants = Math.max(1, Number(state.rabParticipantTarget) || 1);
+        const hpp = Math.ceil(grandTotal / targetParticipants);
+
+        document.getElementById('rabBufferPercent').value = pct;
+        document.getElementById('rabParticipantTarget').value = targetParticipants;
+        document.getElementById('rabSubtotalText').textContent = formatRupiah(subtotal);
+        document.getElementById('rabGrandTotalText').textContent = formatRupiah(grandTotal);
+        document.getElementById('rabHppPerParticipant').textContent = formatRupiah(hpp);
+
+        tbody.querySelectorAll('[data-del-rab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.rabItems = state.rabItems.filter((x) => x.id !== btn.getAttribute('data-del-rab'));
+            saveState();
+            renderRab();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 9. GENERATOR NOMOR SURAT, SERTIFIKAT & NAMETAG B4 PORTRAIT
+      // =========================================================================
+      function toRomanMonth(monthIndex1Based) {
+        const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+        return romans[monthIndex1Based - 1] || 'XI';
+      }
+
+      function updateDocumentGenerators() {
+        const seq = document.getElementById('docSeqNum').value.trim() || '001';
+        const type = document.getElementById('docTypeCode').value;
+        const reg = document.getElementById('docRegionCode').value;
+        const dateStr = document.getElementById('docDateInput').value || new Date().toISOString().slice(0, 10);
+        const parts = dateStr.split('-');
+        const year = parts[0] || '2026';
+        const monthRom = toRomanMonth(Number(parts[1]) || 11);
+
+        const letterNum = `${seq}/${type}/${reg}/HIMPAUDI/${monthRom}/${year}`;
+        document.getElementById('generatedLetterNumber').textContent = letterNum;
+
+        // Live Preview Nametag B4 Portrait or Certificate
+        const personName = document.getElementById('badgePersonName').value.trim() || 'Nama Peserta';
+        const personRole = document.getElementById('badgePersonRole').value.trim() || 'PANITIA PELAKSANA';
+        const eventTitle = document.getElementById('badgeEventTitle').value.trim() || 'KEGIATAN HIMPAUDI DKI JAKARTA';
+
+        document.querySelectorAll('.doc-mode-btn').forEach((btn) => {
+          const isAct = btn.getAttribute('data-preview-mode') === state.docPreviewMode;
+          btn.className = isAct
+            ? 'doc-mode-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-800 text-white'
+            : 'doc-mode-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700';
+        });
+
+        const previewBox = document.getElementById('documentLivePreview');
+        if (state.docPreviewMode === 'nametag') {
+          previewBox.innerHTML = `
+            <div class="w-64 rounded-2xl overflow-hidden border-2 border-blue-900 bg-white shadow-md text-center">
+              <div class="bg-gradient-to-r from-slate-900 via-blue-900 to-teal-800 text-white p-3.5 space-y-2">
+                <div class="w-14 h-14 mx-auto rounded-xl overflow-hidden ring-2 ring-amber-400 bg-white">${getLogoMarkup()}</div>
+                <div class="text-[11px] font-extrabold tracking-wider text-amber-300">PW HIMPAUDI DKI JAKARTA</div>
+                <div class="text-[10px] text-blue-100 leading-tight">${escapeHtml(eventTitle)}</div>
+              </div>
+              <div class="p-4 space-y-2">
+                <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">NAMETAG PANITIA / PESERTA (B4)</div>
+                <div class="text-base font-extrabold text-slate-900">${escapeHtml(personName)}</div>
+                <div class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                  ${escapeHtml(personRole)}
+                </div>
+              </div>
+              <div class="bg-blue-950 text-amber-300 text-[10px] font-bold py-1.5">
+                BERAKHLAK • PROFESIONAL • SEJAHTERA
+              </div>
+            </div>
+          `;
+        } else {
+          previewBox.innerHTML = `
+            <div class="w-full rounded-2xl border-4 border-double border-amber-500 bg-white p-5 text-center space-y-2.5 shadow-sm">
+              <div class="w-14 h-14 mx-auto rounded-xl overflow-hidden ring-2 ring-blue-900">${getLogoMarkup()}</div>
+              <div class="text-xs font-extrabold tracking-widest text-blue-900">PENGURUS WILAYAH HIMPAUDI DKI JAKARTA</div>
+              <div class="text-lg font-extrabold text-amber-600 tracking-wide">SERTIFIKAT PENGHARGAAN</div>
+              <div class="text-[11px] text-slate-500">Nomor: ${escapeHtml(letterNum)}</div>
+              <div class="text-xs text-slate-600">Diberikan kepada:</div>
+              <div class="text-base sm:text-lg font-extrabold text-slate-900 underline decoration-amber-400 decoration-2">${escapeHtml(personName)}</div>
+              <div class="text-xs font-bold text-teal-800">${escapeHtml(personRole)}</div>
+              <p class="text-[11px] text-slate-600 max-w-md mx-auto">
+                Telah berpartisipasi aktif dalam kegiatan <span class="font-bold text-slate-800">${escapeHtml(eventTitle)}</span>.
+              </p>
+            </div>
+          `;
+        }
+      }
+
+      function triggerPrintHtml(innerHtml) {
+        const printArea = document.getElementById('printAreaContainer');
+        printArea.innerHTML = innerHtml;
+        printArea.classList.remove('hidden');
+        window.print();
+        setTimeout(() => {
+          printArea.classList.add('hidden');
+          printArea.innerHTML = '';
+        }, 500);
+      }
+
+      // =========================================================================
+      // 10. GENERATOR MODUL AJAR PAUD & NARASI RAPORT PERKEMBANGAN
+      // =========================================================================
+      function generateModulAjar() {
+        const satuan = document.getElementById('rpSatuan').value.trim() || 'Satuan PAUD DKI Jakarta';
+        const age = document.getElementById('rpAgeGroup').value;
+        const topic = document.getElementById('rpTopic').value.trim() || 'Lingkunganku';
+        const focus = document.getElementById('rpFocus').value;
+        const child = document.getElementById('rpChildName').value.trim() || 'Ananda';
+
+        const output = [
+          '========================================================================',
+          `MODUL AJAR / RPP BERMAIN-BELAJAR PAUD — ${satuan.toUpperCase()}`,
+          '========================================================================',
+          `Kelompok Usia   : ${age}`,
+          `Topik/Subtopik  : ${topic}`,
+          `Elemen Fokus CP : ${focus}`,
+          '',
+          'A. TUJUAN KEGIATAN BERMAIN-BELAJAR:',
+          `   1. Anak mengenal dan mensyukuri ciptaan Tuhan melalui topik "${topic}".`,
+          '   2. Anak menunjukkan kemandirian, kerja sama, dan rasa ingin tahu saat bereksplorasi.',
+          '   3. Anak mengomunikasikan ide melalui karya kreatif, bercerita, dan berhitung sederhana.',
+          '',
+          'B. RANGKAIAN KEGIATAN HARIAN (150 MENIT):',
+          '   1. Pembukaan (30 Menit): Penyambutan ramah anak, doa bersama, gerak & lagu ceria, diskusi pemantik.',
+          `   2. Kegiatan Inti / Ragam Main (90 Menit):`,
+          `      - Ragam Main 1 (Eksplorasi Sains & Alam): Mengamati & mengelompokkan bahan alam terkait "${topic}".`,
+          '      - Ragam Main 2 (Karya Kreatif & Motorik Halus): Membuat kolase / konstruksi balok bertema.',
+          '      - Ragam Main 3 (Pramatematika & Literasi): Menghitung benda konkret & menceritakan hasil karya.',
+          '   3. Istirahat & Makan Sehat (15 Menit): Cuci tangan antre, berdoa, dan makan bekal bersama.',
+          '   4. Penutup & Refleksi (15 Menit): Recalling perasaan anak hari ini, pesan moral, dan doa pulang.',
+          '',
+          '------------------------------------------------------------------------',
+          `C. DRAF NARASI RAPORT PERKEMBANGAN (${child.toUpperCase()}):`,
+          '------------------------------------------------------------------------',
+          `Pada semester ini, ${child} (${age}) menunjukkan perkembangan yang sangat baik pada elemen ${focus}. Dalam kegiatan bertema "${topic}", ${child} antusias bereksplorasi, mampu mengikuti kesepakatan kelas dengan tertib, serta percaya diri menceritakan hasil karyanya kepada teman dan pendidik. Dukungan stimulasi lanjutan di rumah melalui pembiasaan bercerita dan bermain bersama akan semakin mengoptimalkan potensi ${child}.`
+        ].join('\n');
+
+        document.getElementById('modulAjarOutput').textContent = output;
+      }
+
+      function renderAll() {
+        renderAllLogos();
+        renderRoleUI();
+        renderDashboard();
+        renderNews();
+        renderExcelModule();
+        renderDirectory();
+        renderSpmi();
+        renderRab();
+        updateDocumentGenerators();
+      }
+
+      // =========================================================================
+      // 11. EVENT LISTENERS INITIALIZATION
+      // =========================================================================
+      window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('docDateInput').value = new Date().toISOString().slice(0, 10);
+        resetNewsForm();
+        generateModulAjar();
+
+        // Mobile Sidebar
+        document.getElementById('btnMobileMenu').addEventListener('click', openMobileSidebar);
+        document.getElementById('btnCloseMobileMenu').addEventListener('click', closeMobileSidebar);
+        document.getElementById('mobileSidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+        // Navigation Menu
+        document.querySelectorAll('.nav-tool-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setActiveTool(btn.getAttribute('data-tool')));
+        });
+        document.querySelectorAll('[data-jump-tool]').forEach((btn) => {
+          btn.addEventListener('click', () => setActiveTool(btn.getAttribute('data-jump-tool')));
+        });
+
+        // Auth Modal & Login
+        document.getElementById('btnOpenAuthModal').addEventListener('click', openAuthModal);
+        document.getElementById('btnOpenAuthFromSidebar').addEventListener('click', () => {
+          closeMobileSidebar();
+          openAuthModal();
+        });
+        document.getElementById('btnSwitchRoleQuickModal').addEventListener('click', openAuthModal);
+        document.getElementById('btnCloseAuthModal').addEventListener('click', closeAuthModal);
+
+        document.getElementById('loginEmailForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const email = document.getElementById('loginEmailInput').value.trim().toLowerCase();
+          const pass = document.getElementById('loginPasswordInput').value;
+          const errEl = document.getElementById('loginErrorMsg');
+
+          const matched = ROLES.find((r) => r.email.toLowerCase() === email && r.password === pass);
+          if (!matched) {
+            errEl.textContent = 'Email atau password tidak cocok. Silakan gunakan tombol "Isi Otomatis & Masuk" pada daftar akun demo.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          errEl.classList.add('hidden');
+          applyRole(matched.id, 'Login Berhasil');
+          closeAuthModal();
+        });
+
+        // Custom Logo Settings Modal
+        const openLogoSettings = () => {
+          renderAllLogos();
+          const modal = document.getElementById('logoModal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        };
+        const closeLogoSettings = () => {
+          const modal = document.getElementById('logoModal');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        };
+
+        document.getElementById('btnOpenLogoModal').addEventListener('click', openLogoSettings);
+        document.getElementById('btnOpenLogoSidebar').addEventListener('click', () => {
+          closeMobileSidebar();
+          openLogoSettings();
+        });
+        document.getElementById('btnCloseLogoModal').addEventListener('click', closeLogoSettings);
+        document.getElementById('btnDoneLogoModal').addEventListener('click', closeLogoSettings);
+
+        document.getElementById('customLogoFileInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            state.customLogoDataUrl = ev.target.result;
+            saveState();
+            renderAll();
+            showToast('Logo custom berhasil diterapkan ke seluruh sistem!', 'success');
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('btnResetDefaultLogo').addEventListener('click', () => {
+          state.customLogoDataUrl = '';
+          saveState();
+          renderAll();
+          showToast('Logo dikembalikan ke Logo Resmi PW HIMPAUDI DKI Jakarta.', 'info');
+        });
+
+        // Reset Demo Data
+        document.getElementById('btnResetDemoData').addEventListener('click', () => {
+          state = createSeedData();
+          pendingExcelRows = [];
+          saveState();
+          resetNewsForm();
+          generateModulAjar();
+          setActiveTool('dashboard');
+          showToast('Semua data demo dikembalikan ke kondisi awal.', 'success');
+        });
+
+        // Berita CRUD
+        document.getElementById('btnToggleNewsComposer').addEventListener('click', () => {
+          if (!getCurrentRole().permissions.manageNews) {
+            showToast('Peran Anda hanya memiliki akses baca berita. Ganti ke PW atau PD/PC untuk memposting.', 'warning');
+            return;
+          }
+          resetNewsForm();
+          document.getElementById('newsComposerCard').classList.toggle('hidden');
+        });
+
+        document.getElementById('btnCancelNewsForm').addEventListener('click', () => {
+          document.getElementById('newsComposerCard').classList.add('hidden');
+          resetNewsForm();
+        });
+        document.getElementById('btnResetNewsForm').addEventListener('click', resetNewsForm);
+
+        document.getElementById('newsForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!getCurrentRole().permissions.manageNews) {
+            showToast('Akses ditolak untuk mempublikasikan berita.', 'error');
+            return;
+          }
+          const editId = document.getElementById('newsEditId').value;
+          const item = {
+            id: editId || 'news-' + Date.now(),
+            title: document.getElementById('newsTitle').value.trim(),
+            category: document.getElementById('newsCategory').value,
+            region: document.getElementById('newsRegion').value.trim() || 'PW HIMPAUDI DKI Jakarta',
+            date: document.getElementById('newsDate').value || new Date().toISOString().slice(0, 10),
+            author: document.getElementById('newsAuthor').value.trim() || getCurrentRole().name,
+            summary: document.getElementById('newsSummary').value.trim(),
+            content: document.getElementById('newsContent').value.trim()
+          };
+          if (editId) {
+            state.news = state.news.map((n) => (n.id === editId ? item : n));
+            showToast('Berita berhasil diperbarui.', 'success');
+          } else {
+            state.news.unshift(item);
+            showToast('Berita baru berhasil dipublikasikan!', 'success');
+          }
+          saveState();
+          resetNewsForm();
+          document.getElementById('newsComposerCard').classList.add('hidden');
+          renderAll();
+        });
+
+        document.getElementById('newsSearchInput').addEventListener('input', (e) => {
+          state.newsSearch = e.target.value;
+          saveState();
+          renderNews();
+        });
+        document.getElementById('btnCloseNewsDetail').addEventListener('click', closeNewsDetail);
+        document.getElementById('btnCloseNewsDetailFooter').addEventListener('click', closeNewsDetail);
+
+        // Excel / CSV Module Events
+        document.querySelectorAll('.excel-target-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.excelTarget = btn.getAttribute('data-excel-target');
+            pendingExcelRows = [];
+            document.getElementById('excelPreviewSection').classList.add('hidden');
+            document.getElementById('uploadedFileInfo').classList.add('hidden');
+            saveState();
+            renderExcelModule();
+          });
+        });
+
+        document.getElementById('btnDownloadTemplateXlsx').addEventListener('click', () => {
+          const schema = EXCEL_SCHEMAS[state.excelTarget];
+          downloadSpreadsheet(schema.sampleRows, schema.filename, 'xlsx');
+        });
+
+        document.getElementById('btnDownloadTemplateCsv').addEventListener('click', () => {
+          const schema = EXCEL_SCHEMAS[state.excelTarget];
+          downloadSpreadsheet(schema.sampleRows, schema.filename, 'csv');
+        });
+
+        document.getElementById('btnExportDataXlsx').addEventListener('click', () => {
+          const schema = EXCEL_SCHEMAS[state.excelTarget];
+          const rows = (state[state.excelTarget] || []).map((row) => {
+            const out = {};
+            schema.columns.forEach((c) => {
+              out[c.label] = row[c.key] ?? '';
+            });
+            return out;
+          });
+          downloadSpreadsheet(rows.length ? rows : schema.sampleRows, `Export_${schema.filename}`, 'xlsx');
+        });
+
+        document.getElementById('btnExportDataCsv').addEventListener('click', () => {
+          const schema = EXCEL_SCHEMAS[state.excelTarget];
+          const rows = (state[state.excelTarget] || []).map((row) => {
+            const out = {};
+            schema.columns.forEach((c) => {
+              out[c.label] = row[c.key] ?? '';
+            });
+            return out;
+          });
+          downloadSpreadsheet(rows.length ? rows : schema.sampleRows, `Export_${schema.filename}`, 'csv');
+        });
+
+        const dropZone = document.getElementById('excelDropZone');
+        const fileInput = document.getElementById('excelFileInput');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dropZone.classList.add('border-blue-700', 'bg-blue-100/60');
+        });
+        dropZone.addEventListener('dragleave', () => {
+          dropZone.classList.remove('border-blue-700', 'bg-blue-100/60');
+        });
+        dropZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('border-blue-700', 'bg-blue-100/60');
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleSpreadsheetFile(e.dataTransfer.files[0]);
+          }
+        });
+        fileInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handleSpreadsheetFile(e.target.files[0]);
+            fileInput.value = '';
+          }
+        });
+
+        document.getElementById('btnCommitExcelImport').addEventListener('click', () => {
+          if (!pendingExcelRows.length) return;
+          const mode = document.getElementById('excelImportMode').value;
+          if (mode === 'replace') {
+            state[state.excelTarget] = [...pendingExcelRows];
+          } else {
+            state[state.excelTarget] = [...pendingExcelRows, ...(state[state.excelTarget] || [])];
+          }
+          const savedCount = pendingExcelRows.length;
+          pendingExcelRows = [];
+          document.getElementById('excelPreviewSection').classList.add('hidden');
+          document.getElementById('uploadedFileInfo').classList.add('hidden');
+          saveState();
+          renderAll();
+          showToast(`${savedCount} baris data berhasil disimpan ke database aplikasi!`, 'success');
+        });
+
+        document.getElementById('btnCancelExcelPreview').addEventListener('click', () => {
+          pendingExcelRows = [];
+          document.getElementById('excelPreviewSection').classList.add('hidden');
+          document.getElementById('uploadedFileInfo').classList.add('hidden');
+        });
+
+        // Directory & KTA Events
+        document.getElementById('btnToggleMemberForm').addEventListener('click', () => {
+          if (!getCurrentRole().permissions.manageMembers) {
+            showToast('Peran Anggota belum memiliki izin menambah data anggota.', 'warning');
+            return;
+          }
+          document.getElementById('memberFormCard').classList.toggle('hidden');
+        });
+        document.getElementById('btnCancelMemberForm').addEventListener('click', () => {
+          document.getElementById('memberFormCard').classList.add('hidden');
+        });
+
+        document.getElementById('memberForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!getCurrentRole().permissions.manageMembers) {
+            showToast('Akses ditolak.', 'error');
+            return;
+          }
+          state.members.unshift({
+            id: 'mem-' + Date.now(),
+            npa: document.getElementById('memNpa').value.trim(),
+            name: document.getElementById('memName').value.trim(),
+            institution: document.getElementById('memInstitution').value.trim(),
+            region: document.getElementById('memRegion').value,
+            roleTitle: document.getElementById('memRoleTitle').value.trim() || 'Pendidik PAUD',
+            diklat: document.getElementById('memDiklat').value,
+            phone: document.getElementById('memPhone').value.trim() || '-',
+            verified: document.getElementById('memVerified').value
+          });
+          saveState();
+          e.target.reset();
+          document.getElementById('memberFormCard').classList.add('hidden');
+          renderAll();
+          showToast('Data anggota berhasil disimpan.', 'success');
+        });
+
+        document.getElementById('memberRegionFilter').addEventListener('change', (e) => {
+          state.memberRegionFilter = e.target.value;
+          saveState();
+          renderDirectory();
+        });
+        document.getElementById('memberDiklatFilter').addEventListener('change', (e) => {
+          state.memberDiklatFilter = e.target.value;
+          saveState();
+          renderDirectory();
+        });
+        document.getElementById('memberSearchInput').addEventListener('input', (e) => {
+          state.memberSearch = e.target.value;
+          saveState();
+          renderDirectory();
+        });
+
+        document.getElementById('btnCloseKtaModal').addEventListener('click', closeKtaModal);
+        document.getElementById('btnCloseKtaFooter').addEventListener('click', closeKtaModal);
+        document.getElementById('btnPrintKtaCard').addEventListener('click', () => {
+          const content = document.getElementById('ktaCardRenderArea').innerHTML;
+          triggerPrintHtml(`<div style="max-width:460px;margin:24px auto;">${content}</div>`);
+        });
+
+        // SPMI, RKJP & RTL Events
+        document.getElementById('btnAutoGenerateRtl').addEventListener('click', () => {
+          if (!getCurrentRole().permissions.manageSpmi) {
+            showToast('Peran Anggota tidak dapat mengubah RKJP & RTL.', 'warning');
+            return;
+          }
+          autoGenerateRkjpRtl();
+        });
+
+        document.getElementById('btnSaveRkjpRtl').addEventListener('click', () => {
+          if (!getCurrentRole().permissions.manageSpmi) {
+            showToast('Peran Anggota tidak dapat menyimpan RKJP & RTL.', 'warning');
+            return;
+          }
+          state.rkjp = document.getElementById('rkjpText').value;
+          state.rtl = document.getElementById('rtlText').value;
+          saveState();
+          showToast('RKJP & RTL berhasil disimpan.', 'success');
+        });
+
+        document.getElementById('btnPrintSpmiReport').addEventListener('click', () => {
+          const pct = calculateSpmiPercent();
+          const rowsHtml = state.spmiStandards
+            .map((s) => `<tr><td style="padding:8px;border:1px solid #cbd5e1;">${escapeHtml(s.name)}</td><td style="padding:8px;border:1px solid #cbd5e1;text-align:center;font-weight:bold;">${s.score} / 4</td></tr>`)
+            .join('');
+          triggerPrintHtml(`
+            <div style="font-family:Inter,Arial,sans-serif;max-width:740px;margin:0 auto;">
+              <div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #1e3a8a;padding-bottom:12px;margin-bottom:16px;">
+                <div style="width:64px;height:64px;">${getLogoMarkup()}</div>
+                <div>
+                  <h2 style="margin:0;font-size:18px;color:#0f172a;">LAPORAN EVALUASI SPMI, RKJP & RTL</h2>
+                  <p style="margin:2px 0 0;font-size:12px;color:#475569;">PW HIMPAUDI DKI JAKARTA • Skor Capaian Mutu: ${pct}%</p>
+                </div>
+              </div>
+              <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;">
+                <thead><tr style="background:#f1f5f9;"><th style="padding:8px;border:1px solid #cbd5e1;text-align:left;">Standar Nasional PAUD</th><th style="padding:8px;border:1px solid #cbd5e1;">Skor</th></tr></thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+              <h3 style="font-size:14px;margin-bottom:4px;">Rencana Kerja (RKJP)</h3>
+              <p style="font-size:12px;white-space:pre-line;border:1px solid #cbd5e1;padding:10px;border-radius:8px;">${escapeHtml(state.rkjp)}</p>
+              <h3 style="font-size:14px;margin-bottom:4px;">Rencana Tindak Lanjut (RTL)</h3>
+              <p style="font-size:12px;white-space:pre-line;border:1px solid #cbd5e1;padding:10px;border-radius:8px;">${escapeHtml(state.rtl)}</p>
+            </div>
+          `);
+        });
+
+        // RAB Events
+        document.getElementById('rabEventName').addEventListener('input', (e) => {
+          state.rabEventName = e.target.value;
+          saveState();
+        });
+
+        document.getElementById('rabForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.rabItems.push({
+            id: 'rab-' + Date.now(),
+            label: document.getElementById('rabLabel').value.trim(),
+            qty: Math.max(1, Number(document.getElementById('rabQty').value) || 1),
+            unit: document.getElementById('rabUnit').value.trim() || 'Paket',
+            price: Math.max(0, Number(document.getElementById('rabPrice').value) || 0)
+          });
+          saveState();
+          document.getElementById('rabLabel').value = '';
+          renderRab();
+          showToast('Komponen biaya ditambahkan ke RAB.', 'success');
+        });
+
+        document.getElementById('rabBufferPercent').addEventListener('input', (e) => {
+          state.rabBufferPercent = Math.max(0, Math.min(50, Number(e.target.value) || 0));
+          saveState();
+          renderRab();
+        });
+
+        document.getElementById('rabParticipantTarget').addEventListener('input', (e) => {
+          state.rabParticipantTarget = Math.max(1, Number(e.target.value) || 1);
+          saveState();
+          renderRab();
+        });
+
+        const buildRabExportRows = () => {
+          let sub = 0;
+          const rows = state.rabItems.map((it, idx) => {
+            const tot = (Number(it.qty) || 0) * (Number(it.price) || 0);
+            sub += tot;
+            return {
+              No: idx + 1,
+              'Uraian Biaya': it.label,
+              Volume: it.qty,
+              Satuan: it.unit,
+              'Harga Satuan (Rp)': it.price,
+              'Subtotal (Rp)': tot
+            };
+          });
+          const pct = Number(state.rabBufferPercent) || 0;
+          const grand = Math.round(sub + (sub * pct) / 100);
+          rows.push({
+            No: '',
+            'Uraian Biaya': `TOTAL ESTIMASI RAB (Termasuk Cadangan ${pct}%)`,
+            Volume: state.rabParticipantTarget,
+            Satuan: 'Peserta',
+            'Harga Satuan (Rp)': Math.ceil(grand / Math.max(1, state.rabParticipantTarget)),
+            'Subtotal (Rp)': grand
+          });
+          return rows;
+        };
+
+        document.getElementById('btnExportRabXlsx').addEventListener('click', () => {
+          downloadSpreadsheet(buildRabExportRows(), 'RAB_Kegiatan_HIMPAUDI_DKI', 'xlsx');
+        });
+        document.getElementById('btnExportRabCsv').addEventListener('click', () => {
+          downloadSpreadsheet(buildRabExportRows(), 'RAB_Kegiatan_HIMPAUDI_DKI', 'csv');
+        });
+
+        // Document Generator Events
+        ['docSeqNum', 'docTypeCode', 'docRegionCode', 'docDateInput', 'docSubjectInput', 'badgePersonName', 'badgePersonRole', 'badgeEventTitle'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', updateDocumentGenerators);
+          document.getElementById(id).addEventListener('change', updateDocumentGenerators);
+        });
+
+        document.querySelectorAll('.doc-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.docPreviewMode = btn.getAttribute('data-preview-mode');
+            saveState();
+            updateDocumentGenerators();
+          });
+        });
+
+        document.getElementById('btnCopyLetterNumber').addEventListener('click', () => {
+          copyPlainText(document.getElementById('generatedLetterNumber').textContent.trim(), 'Nomor surat berhasil disalin!');
+        });
+
+        document.getElementById('btnPrintOfficialLetter').addEventListener('click', () => {
+          const num = document.getElementById('generatedLetterNumber').textContent.trim();
+          const subj = document.getElementById('docSubjectInput').value.trim();
+          const dateVal = document.getElementById('docDateInput').value;
+          triggerPrintHtml(`
+            <div style="font-family:Inter,Arial,sans-serif;max-width:720px;margin:0 auto;color:#0f172a;">
+              <div style="display:flex;align-items:center;gap:16px;border-bottom:3px double #1e3a8a;padding-bottom:12px;margin-bottom:20px;">
+                <div style="width:74px;height:74px;flex-shrink:0;">${getLogoMarkup()}</div>
+                <div>
+                  <div style="font-size:13px;font-weight:800;color:#1e3a8a;">PENGURUS WILAYAH</div>
+                  <div style="font-size:17px;font-weight:900;">HIMPUNAN PENDIDIK DAN TENAGA KEPENDIDIKAN ANAK USIA DINI INDONESIA (HIMPAUDI)</div>
+                  <div style="font-size:13px;font-weight:800;color:#b45309;">PROVINSI DKI JAKARTA</div>
+                </div>
+              </div>
+              <div style="font-size:13px;line-height:1.7;">
+                <div><strong>Nomor</strong> : ${escapeHtml(num)}</div>
+                <div><strong>Tanggal</strong> : ${escapeHtml(dateVal)}</div>
+                <div><strong>Perihal</strong> : ${escapeHtml(subj)}</div>
+                <p style="margin-top:18px;">Kepada Yth.<br/><strong>Pengurus Daerah, Pengurus Cabang, dan Kepala Satuan PAUD se-DKI Jakarta</strong><br/>di Tempat</p>
+                <p>Dengan hormat,<br/>Sehubungan dengan pelaksanaan program kerja organisasi HIMPAUDI DKI Jakarta, bersama ini kami mengharapkan kehadiran dan partisipasi Bapak/Ibu/Saudara pada agenda dimaksud.</p>
+                <p>Demikian surat ini kami sampaikan. Atas perhatian dan kerja samanya kami ucapkan terima kasih.</p>
+                <div style="margin-top:36px;text-align:right;">
+                  <div>Hormat kami,</div>
+                  <div style="font-weight:800;margin-top:4px;">PW HIMPAUDI DKI JAKARTA</div>
+                  <div style="margin-top:48px;font-weight:700;">( ................................................. )</div>
+                </div>
+              </div>
+            </div>
+          `);
+        });
+
+        document.getElementById('btnPrintBadgeOrCert').addEventListener('click', () => {
+          const previewHtml = document.getElementById('documentLivePreview').innerHTML;
+          triggerPrintHtml(`<div style="display:flex;justify-content:center;padding:24px;">${previewHtml}</div>`);
+        });
+
+        // Modul Ajar PAUD Events
+        document.getElementById('btnGenerateModulAjar').addEventListener('click', () => {
+          generateModulAjar();
+          showToast('Modul Ajar PAUD & draf narasi raport berhasil disusun!', 'success');
+        });
+        document.getElementById('btnCopyModulAjar').addEventListener('click', () => {
+          copyPlainText(document.getElementById('modulAjarOutput').textContent, 'Hasil Modul Ajar & Narasi Raport disalin.');
+        });
+
+        // Boot Active View
+        setActiveTool(state.activeTool || 'dashboard');
+      });
+    })();
+  </script>
+</body>
+</html>
