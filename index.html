@@ -90,7 +90,7 @@
       <form id="form-pengisi" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
         <div class="border-b border-slate-100 pb-3">
           <h3 class="text-base font-bold text-slate-800">Isi Data Kehadiran Anda</h3>
-          <p class="text-xs text-slate-500">Pastikan penulisan nama lengkap beserta gelar sudah sesuai untuk kebutuhan sertifikat & laporan.</p>
+          <p class="text-xs text-slate-500">Pastikan penulisan nama lengkap beserta gelar sudah sesuai untuk kebutuhan sertifikat &amp; laporan.</p>
         </div>
 
         <div id="p-dynamic-fields" class="space-y-4"></div>
@@ -139,9 +139,52 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- B. APLIKASI UTAMA SIM-HIMPAUDI DKI JAKARTA (ADMIN & SIMULASI PERAN)   -->
+  <!-- B. GERBANG AUTENTIKASI RESMI (LOGIN EMAIL & KATA SANDI)               -->
   <!-- ===================================================================== -->
-  <div id="view-main-app" class="min-h-screen flex flex-col">
+  <div id="view-login-gate" class="hidden min-h-screen flex items-center justify-center p-4 himpaudi-gradient">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl space-y-6">
+      <div class="flex flex-col items-center text-center space-y-2">
+        <div id="login-logo-slot" class="w-24 h-24"></div>
+        <span class="px-3 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-extrabold tracking-wide">
+          PORTAL TERINTEGRASI PROVINSI DKI JAKARTA
+        </span>
+        <h1 class="text-xl font-extrabold text-slate-900">Login SIM-HIMPAUDI DKI</h1>
+        <p class="text-xs text-slate-500">Masuk menggunakan Email Resmi dan Kata Sandi sesuai tingkatan hak akses Anda.</p>
+      </div>
+
+      <div id="login-error-box" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold text-center"></div>
+
+      <form id="form-login-gate" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Email</label>
+          <input type="email" id="gate-email" required autocomplete="username" placeholder="nama@himpaudidki.or.id"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-100 outline-none text-sm font-semibold" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-slate-700">Kata Sandi</label>
+            <button type="button" onclick="togglePassVisibility()" class="text-[11px] font-bold text-sky-700 hover:underline">
+              Tampilkan / Sembunyikan
+            </button>
+          </div>
+          <input type="password" id="gate-password" required autocomplete="current-password" placeholder="Masukkan kata sandi"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-100 outline-none text-sm font-semibold" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-sky-700 hover:bg-sky-800 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg transition">
+          Masuk ke Sistem
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 text-center text-[11px] text-slate-400">
+        Pengurus Wilayah HIMPAUDI Provinsi DKI Jakarta &bull; Autentikasi Berbasis Peran
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- C. APLIKASI UTAMA SIM-HIMPAUDI DKI JAKARTA (TERAUTENTIKASI)           -->
+  <!-- ===================================================================== -->
+  <div id="view-main-app" class="hidden min-h-screen flex flex-col">
     <header class="himpaudi-gradient text-white shadow-md sticky top-0 z-30 no-print">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -153,19 +196,18 @@
                 PW HIMPAUDI DKI
               </span>
             </div>
-            <p class="text-[11px] text-blue-100">Sistem Informasi, Manajemen Organisasi, SPMI &amp; Absensi Digital</p>
+            <p class="text-[11px] text-blue-100">
+              <span id="logged-user-name" class="font-bold text-white">Admin Wilayah</span> &bull; <span id="logged-user-scope">Provinsi DKI Jakarta</span>
+            </p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <select id="role-switcher" onchange="switchRole(this.value)" class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs font-bold outline-none cursor-pointer">
-            <option value="pw" class="text-slate-900">Peran: PW HIMPAUDI DKI Jakarta</option>
-            <option value="pd" class="text-slate-900">Peran: Pengurus Daerah / Cabang (PD &amp; PC)</option>
-            <option value="lembaga" class="text-slate-900">Peran: Admin Lembaga / Satuan PAUD</option>
-            <option value="anggota" class="text-slate-900">Peran: Anggota / Pendidik PAUD</option>
-          </select>
-          <button type="button" onclick="openLoginModal()" class="px-3 py-1.5 rounded-xl bg-white text-sky-800 hover:bg-blue-50 font-bold text-xs shadow-sm transition">
-            Login Email &amp; Sandi
+          <button type="button" id="btn-open-account-mgr" onclick="openTool('tool-akun')" class="hidden px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs transition">
+            Manajemen Akun
+          </button>
+          <button type="button" onclick="logoutSystem()" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm transition">
+            Keluar (Logout)
           </button>
         </div>
       </div>
@@ -199,6 +241,9 @@
           </button>
           <button type="button" data-tool="tool-modul" class="nav-tool-btn px-3.5 py-2 rounded-lg text-white/90 hover:bg-white/15 whitespace-nowrap">
             9. Modul Ajar PAUD
+          </button>
+          <button type="button" data-tool="tool-akun" id="nav-btn-akun" class="nav-tool-btn px-3.5 py-2 rounded-lg text-white/90 hover:bg-white/15 whitespace-nowrap">
+            10. Akun &amp; Hak Akses
           </button>
         </div>
       </div>
@@ -287,17 +332,23 @@
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4 no-print">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">Absensi &amp; Daftar Hadir Digital</h2>
-            <p class="text-xs text-slate-500">Buat tautan khusus pengisi (terkunci tanpa menu admin), kustomisasi kolom, rekap TTD digital, dan ekspor ke Google Docs</p>
+            <p class="text-xs text-slate-500">Buat tautan khusus pengisi (terkunci), kustomisasi kolom, rekap TTD digital, serta ekspor ke Google Spreadsheet, Excel &amp; Google Docs</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="openShareModal()" class="px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-extrabold text-xs shadow transition">
               Bagikan Link &amp; QR Pengisi
             </button>
-            <button type="button" onclick="copyAndOpenGoogleDocs()" class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs shadow transition">
-              Salin &amp; Buka Google Docs (docs.new)
+            <button type="button" onclick="exportAttendeesToGoogleSheets()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow transition">
+              Export ke Google Spreadsheet
             </button>
-            <button type="button" onclick="downloadDocFile()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition">
-              Unduh Dokumen (.doc)
+            <button type="button" onclick="exportAttendeesExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition">
+              Export Excel (.xlsx)
+            </button>
+            <button type="button" onclick="copyAndOpenGoogleDocs()" class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs shadow transition">
+              Salin &amp; Buka Google Docs
+            </button>
+            <button type="button" onclick="downloadDocFile()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs shadow transition">
+              Unduh Word (.doc)
             </button>
           </div>
         </div>
@@ -413,12 +464,15 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-extrabold text-slate-800">Rekap Kehadiran Peserta</h3>
-              <p class="text-xs text-slate-500">Dapat diekspor ke Excel (.xlsx) atau disalin langsung ke Google Docs</p>
+              <p class="text-xs text-slate-500">Ekspor langsung ke Google Spreadsheet (sheets.new), Excel (.xlsx), atau Google Docs</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <input type="text" id="search-attendee" oninput="renderAttendeesTable()" placeholder="Cari peserta..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs w-48" />
+              <input type="text" id="search-attendee" oninput="renderAttendeesTable()" placeholder="Cari peserta..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs w-44" />
+              <button type="button" onclick="exportAttendeesToGoogleSheets()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs">
+                Google Spreadsheet
+              </button>
               <button type="button" onclick="exportAttendeesExcel()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
-                Export Excel (.xlsx)
+                Excel (.xlsx)
               </button>
               <button type="button" onclick="addManualAttendeePrompt()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">
                 + Tambah Manual
@@ -496,13 +550,13 @@
 
       <!-- TOOL 3: BERITA & FOTO KEGIATAN -->
       <section id="tool-berita" class="tool-panel hidden space-y-6">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div id="news-editor-card" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 class="text-base font-extrabold text-slate-900">Publikasi Berita &amp; Dokumentasi Kegiatan</h2>
               <p class="text-xs text-slate-500">Unggah berita terbaru beserta foto dokumentasi kegiatan PW / PD / PC HIMPAUDI DKI Jakarta</p>
             </div>
-            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700">Akses Publikasi Aktif</span>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700">Hak Akses Publikasi</span>
           </div>
 
           <form id="form-news" onsubmit="publishNews(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -743,6 +797,62 @@
         </div>
       </section>
 
+      <!-- TOOL 10: MANAJEMEN AKUN & HAK AKSES (KHUSUS PW & PD) -->
+      <section id="tool-akun" class="tool-panel hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900">Manajemen Akun Pengguna &amp; Pengaturan Sandi</h2>
+            <p class="text-xs text-slate-500">Buat akun login baru untuk Pengurus Wilayah, PD/PC, Admin Lembaga PAUD, maupun Anggota, atau ubah kata sandi Anda.</p>
+          </div>
+
+          <!-- Ubah Sandi Sendiri -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="text-xs font-extrabold text-slate-800">Ganti Kata Sandi Akun Saya (<span id="my-account-email">-</span>)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="password" id="new-own-pass" placeholder="Kata Sandi Baru (min. 6 karakter)" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+              <input type="password" id="confirm-own-pass" placeholder="Konfirmasi Kata Sandi Baru" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+              <button type="button" onclick="changeOwnPassword()" class="py-2 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs">
+                Simpan Kata Sandi Baru
+              </button>
+            </div>
+          </div>
+
+          <!-- Tambah Akun Baru (Khusus Admin PW) -->
+          <div id="create-account-box" class="space-y-4">
+            <div class="text-xs font-extrabold text-sky-900">+ Tambah Akun Pengguna Baru</div>
+            <form onsubmit="createNewUserAccount(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-sky-50/60 p-4 rounded-2xl border border-sky-200">
+              <input type="text" id="acc-name" required placeholder="Nama Pengurus / Lembaga" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+              <input type="email" id="acc-email" required placeholder="Email Login" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+              <input type="text" id="acc-pass" required placeholder="Kata Sandi" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+              <select id="acc-role" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                <option value="pw">PW HIMPAUDI DKI (Full Akses)</option>
+                <option value="pd">Pengurus Daerah / Cabang (PD/PC)</option>
+                <option value="lembaga">Admin Lembaga / Satuan PAUD</option>
+                <option value="anggota">Anggota / Pendidik PAUD</option>
+              </select>
+              <button type="submit" class="py-2 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs">
+                + Buat Akun
+              </button>
+            </form>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-100 text-slate-700 font-bold uppercase border-b border-slate-200">
+                  <tr>
+                    <th class="p-3">Nama Pengguna</th>
+                    <th class="p-3">Email</th>
+                    <th class="p-3">Tingkat Hak Akses</th>
+                    <th class="p-3">Wilayah / Unit</th>
+                    <th class="p-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="accounts-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -780,30 +890,6 @@
           Selesai
         </button>
       </div>
-    </div>
-  </div>
-
-  <!-- MODAL LOGIN EMAIL & SANDI PER HAK AKSES -->
-  <div id="modal-login" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-extrabold text-slate-900">Login Hak Akses SIM-HIMPAUDI</h3>
-        <button type="button" onclick="closeLoginModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>
-      </div>
-      <div class="grid grid-cols-2 gap-2 text-[11px]">
-        <button type="button" onclick="fillDemoAccount('pw@himpaudidki.or.id','pw123456','pw')" class="p-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 font-bold text-left">Demo PW DKI</button>
-        <button type="button" onclick="fillDemoAccount('pd.jaktim@himpaudidki.or.id','pd123456','pd')" class="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold text-left">Demo PD / PC</button>
-        <button type="button" onclick="fillDemoAccount('sekartanjung@paud.id','paud123','lembaga')" class="p-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-left">Demo Lembaga PAUD</button>
-        <button type="button" onclick="fillDemoAccount('pendidik@paud.id','guru123','anggota')" class="p-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold text-left">Demo Anggota</button>
-      </div>
-      <form onsubmit="submitLoginForm(event)" class="space-y-3">
-        <input type="email" id="login-email" required placeholder="Email Akun" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
-        <input type="password" id="login-pass" required placeholder="Kata Sandi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
-        <input type="hidden" id="login-role-target" value="pw" />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs shadow">
-          Masuk &amp; Terapkan Hak Akses
-        </button>
-      </form>
     </div>
   </div>
 
@@ -867,11 +953,27 @@
       </svg>`;
     }
 
-    const APP_STORAGE_KEY = 'sim_himpaudi_dki_integrated_v4';
-    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('himpaudi_dki_sync') : null;
+    const APP_STORAGE_KEY = 'sim_himpaudi_dki_prod_v5';
+    const AUTH_SESSION_KEY = 'sim_himpaudi_dki_auth_session_v5';
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('himpaudi_dki_sync_v5') : null;
+
+    // Daftar Akun Resmi Sistem
+    const DEFAULT_ACCOUNTS = [
+      { id: 'u-pw',      email: 'admin.pw@himpaudidki.or.id',      password: 'HimpaudiDKI#2026', name: 'Pengurus Wilayah DKI Jakarta', role: 'pw',      scope: 'Provinsi DKI Jakarta' },
+      { id: 'u-pd',      email: 'admin.pd@himpaudidki.or.id',      password: 'PDJakarta#2026',   name: 'Pengurus Daerah & Cabang DKI', role: 'pd',      scope: '6 Wilayah Kota/Kab & 44 PC' },
+      { id: 'u-lembaga', email: 'lembaga.paud@himpaudidki.or.id',  password: 'LembagaPAUD#2026', name: 'Operator Satuan PAUD',         role: 'lembaga', scope: 'Satuan / Lembaga PAUD' },
+      { id: 'u-anggota', email: 'anggota.paud@himpaudidki.or.id',  password: 'PendidikDKI#2026', name: 'Pendidik & Tenaga Kependidikan',role: 'anggota', scope: 'Anggota HIMPAUDI DKI' }
+    ];
+
+    const ROLE_PERMISSIONS = {
+      pw:      ['tool-dashboard', 'tool-absensi', 'tool-berita', 'tool-excel', 'tool-anggota', 'tool-spmi', 'tool-rab', 'tool-surat', 'tool-modul', 'tool-akun'],
+      pd:      ['tool-dashboard', 'tool-absensi', 'tool-berita', 'tool-excel', 'tool-anggota', 'tool-spmi', 'tool-rab', 'tool-surat', 'tool-modul', 'tool-akun'],
+      lembaga: ['tool-dashboard', 'tool-absensi', 'tool-berita', 'tool-excel', 'tool-anggota', 'tool-spmi', 'tool-modul', 'tool-akun'],
+      anggota: ['tool-dashboard', 'tool-berita', 'tool-spmi', 'tool-modul', 'tool-akun']
+    };
 
     const INITIAL_STATE = {
-      role: 'pw',
+      accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
       sessionId: 'sesi-' + Date.now().toString(36),
       event: {
         title: 'Evaluasi Kinerja & Refresh PPM PPTM Provinsi DKI Jakarta',
@@ -921,6 +1023,7 @@
     };
 
     let state = loadState();
+    let currentUser = loadAuthSession();
     let isPengisiMode = false;
     let activeSessionConfig = null;
     let pendingNewsPhotos = [];
@@ -928,7 +1031,14 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(APP_STORAGE_KEY);
-        if (raw) return { ...INITIAL_STATE, ...JSON.parse(raw) };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...INITIAL_STATE,
+            ...parsed,
+            accounts: (parsed.accounts && parsed.accounts.length) ? parsed.accounts : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS))
+          };
+        }
       } catch (e) { console.warn(e); }
       return JSON.parse(JSON.stringify(INITIAL_STATE));
     }
@@ -942,6 +1052,24 @@
         try { localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(slim)); } catch (_) {}
       }
       refreshStats();
+    }
+
+    function loadAuthSession() {
+      try {
+        const raw = sessionStorage.getItem(AUTH_SESSION_KEY) || localStorage.getItem(AUTH_SESSION_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return null;
+    }
+
+    function saveAuthSession(user) {
+      currentUser = user;
+      if (user) {
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
+      } else {
+        localStorage.removeItem(AUTH_SESSION_KEY);
+        sessionStorage.removeItem(AUTH_SESSION_KEY);
+      }
     }
 
     if (syncChannel) {
@@ -1003,6 +1131,7 @@
       if (mode === 'pengisi') {
         isPengisiMode = true;
         document.getElementById('view-main-app').remove();
+        document.getElementById('view-login-gate').remove();
         document.getElementById('view-pengisi').classList.remove('hidden');
         document.getElementById('pengisi-logo-slot').innerHTML = getLogoSVG();
 
@@ -1012,29 +1141,110 @@
           : { sessionId: sesi || state.sessionId, event: state.event, fields: state.fields };
 
         initPengisiView();
+        return;
+      }
+
+      document.getElementById('view-pengisi').remove();
+      document.getElementById('login-logo-slot').innerHTML = getLogoSVG();
+      document.getElementById('app-logo-slot').innerHTML = getLogoSVG();
+      document.getElementById('dash-logo-slot').innerHTML = getLogoSVG();
+
+      document.getElementById('form-login-gate').addEventListener('submit', handleLoginSubmit);
+      document.querySelectorAll('.nav-tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => openTool(btn.getAttribute('data-tool')));
+      });
+
+      if (currentUser && state.accounts.some(a => a.email === currentUser.email)) {
+        enterAuthenticatedApp(currentUser);
       } else {
-        document.getElementById('view-pengisi').remove();
-        document.getElementById('app-logo-slot').innerHTML = getLogoSVG();
-        document.getElementById('dash-logo-slot').innerHTML = getLogoSVG();
-
-        document.querySelectorAll('.nav-tool-btn').forEach(btn => {
-          btn.addEventListener('click', () => openTool(btn.getAttribute('data-tool')));
-        });
-
-        populateConfigForm();
-        renderCustomFieldsList();
-        renderAttendeesTable();
-        renderDocPreview();
-        renderNewsGrid();
-        renderMembersTable();
-        renderRabTable();
-        generateModulAjar();
-        switchRole(state.role || 'pw');
-        refreshStats();
+        saveAuthSession(null);
+        showLoginGate();
       }
     });
 
+    function showLoginGate() {
+      document.getElementById('view-main-app').classList.add('hidden');
+      document.getElementById('view-login-gate').classList.remove('hidden');
+    }
+
+    function togglePassVisibility() {
+      const inp = document.getElementById('gate-password');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('gate-email').value.trim().toLowerCase();
+      const pass  = document.getElementById('gate-password').value;
+      const errBox = document.getElementById('login-error-box');
+
+      const matched = state.accounts.find(a => a.email.toLowerCase() === email && a.password === pass);
+      if (!matched) {
+        errBox.textContent = 'Email atau Kata Sandi tidak sesuai. Silakan periksa kembali.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      saveAuthSession({ id: matched.id, email: matched.email, name: matched.name, role: matched.role, scope: matched.scope });
+      enterAuthenticatedApp(currentUser);
+      showToast('Selamat datang, ' + matched.name);
+    }
+
+    function logoutSystem() {
+      saveAuthSession(null);
+      document.getElementById('form-login-gate').reset();
+      showLoginGate();
+      showToast('Anda telah keluar dari sistem.');
+    }
+
+    function enterAuthenticatedApp(user) {
+      document.getElementById('view-login-gate').classList.add('hidden');
+      document.getElementById('view-main-app').classList.remove('hidden');
+
+      const roleBadges = {
+        pw: 'PW HIMPAUDI DKI',
+        pd: 'PENGURUS PD / PC',
+        lembaga: 'OPERATOR LEMBAGA PAUD',
+        anggota: 'ANGGOTA / PENDIDIK'
+      };
+
+      document.getElementById('active-role-badge').textContent = roleBadges[user.role] || 'PW HIMPAUDI DKI';
+      document.getElementById('logged-user-name').textContent  = user.name;
+      document.getElementById('logged-user-scope').textContent = user.scope || 'Provinsi DKI Jakarta';
+      document.getElementById('my-account-email').textContent  = user.email;
+
+      const allowed = ROLE_PERMISSIONS[user.role] || ROLE_PERMISSIONS.anggota;
+      document.querySelectorAll('.nav-tool-btn').forEach(btn => {
+        const tool = btn.getAttribute('data-tool');
+        btn.classList.toggle('hidden', !allowed.includes(tool));
+      });
+
+      const isAdminRole = (user.role === 'pw' || user.role === 'pd');
+      document.getElementById('btn-open-account-mgr').classList.toggle('hidden', !isAdminRole);
+      document.getElementById('create-account-box').classList.toggle('hidden', user.role !== 'pw');
+      document.getElementById('news-editor-card').classList.toggle('hidden', user.role === 'anggota');
+
+      populateConfigForm();
+      renderCustomFieldsList();
+      renderAttendeesTable();
+      renderDocPreview();
+      renderNewsGrid();
+      renderMembersTable();
+      renderRabTable();
+      renderAccountsTable();
+      generateModulAjar();
+      refreshStats();
+      openTool('tool-dashboard');
+    }
+
     function openTool(toolId) {
+      const allowed = ROLE_PERMISSIONS[currentUser?.role || 'anggota'] || [];
+      if (!allowed.includes(toolId)) {
+        showToast('Menu ini tidak tersedia untuk tingkat hak akses Anda.');
+        return;
+      }
+
       document.querySelectorAll('.tool-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById(toolId);
       if (target) target.classList.remove('hidden');
@@ -1067,35 +1277,94 @@
       if (elSubCnt)  elSubCnt.textContent  = state.attendees.length;
     }
 
-    function switchRole(role) {
-      state.role = role;
-      const labels = {
-        pw: 'PW HIMPAUDI DKI',
-        pd: 'PENGURUS PD / PC',
-        lembaga: 'ADMIN LEMBAGA PAUD',
-        anggota: 'ANGGOTA / PENDIDIK'
-      };
-      document.getElementById('role-switcher').value = role;
-      document.getElementById('active-role-badge').textContent = labels[role] || 'PW HIMPAUDI DKI';
-      saveState();
-      showToast('Simulasi peran aktif: ' + labels[role]);
+    // =========================================================================
+    // MANAJEMEN AKUN & KATA SANDI
+    // =========================================================================
+    function changeOwnPassword() {
+      const p1 = document.getElementById('new-own-pass').value;
+      const p2 = document.getElementById('confirm-own-pass').value;
+      if (p1.length < 6) return alert('Kata sandi minimal 6 karakter.');
+      if (p1 !== p2) return alert('Konfirmasi kata sandi tidak cocok.');
+
+      const idx = state.accounts.findIndex(a => a.email === currentUser.email);
+      if (idx !== -1) {
+        state.accounts[idx].password = p1;
+        saveState();
+        document.getElementById('new-own-pass').value = '';
+        document.getElementById('confirm-own-pass').value = '';
+        showToast('Kata sandi akun Anda berhasil diperbarui!');
+      }
     }
 
-    function openLoginModal() { document.getElementById('modal-login').classList.remove('hidden'); }
-    function closeLoginModal() { document.getElementById('modal-login').classList.add('hidden'); }
-    function fillDemoAccount(email, pass, role) {
-      document.getElementById('login-email').value = email;
-      document.getElementById('login-pass').value = pass;
-      document.getElementById('login-role-target').value = role;
-    }
-    function submitLoginForm(e) {
+    function createNewUserAccount(e) {
       e.preventDefault();
-      const role = document.getElementById('login-role-target').value || 'pw';
-      switchRole(role);
-      closeLoginModal();
-      showToast('Berhasil login sebagai ' + document.getElementById('login-email').value);
+      if (currentUser?.role !== 'pw') return alert('Hanya Admin PW yang dapat membuat akun baru.');
+      const name  = document.getElementById('acc-name').value.trim();
+      const email = document.getElementById('acc-email').value.trim().toLowerCase();
+      const pass  = document.getElementById('acc-pass').value.trim();
+      const role  = document.getElementById('acc-role').value;
+
+      if (state.accounts.some(a => a.email.toLowerCase() === email)) {
+        return alert('Email tersebut sudah terdaftar.');
+      }
+
+      const scopeMap = {
+        pw: 'Provinsi DKI Jakarta',
+        pd: 'Pengurus Daerah / Cabang DKI',
+        lembaga: 'Satuan / Lembaga PAUD',
+        anggota: 'Anggota HIMPAUDI DKI'
+      };
+
+      state.accounts.push({
+        id: 'u-' + Date.now().toString(36),
+        name,
+        email,
+        password: pass,
+        role,
+        scope: scopeMap[role] || 'DKI Jakarta'
+      });
+      saveState();
+      e.target.reset();
+      renderAccountsTable();
+      showToast('Akun baru berhasil dibuat untuk ' + email);
     }
 
+    function deleteUserAccount(id) {
+      if (id === currentUser.id) return alert('Tidak dapat menghapus akun yang sedang aktif digunakan.');
+      if (!confirm('Hapus akun pengguna ini?')) return;
+      state.accounts = state.accounts.filter(a => a.id !== id);
+      saveState();
+      renderAccountsTable();
+      showToast('Akun pengguna dihapus.');
+    }
+
+    function renderAccountsTable() {
+      const tbody = document.getElementById('accounts-tbody');
+      if (!tbody) return;
+      const roleNames = {
+        pw: 'PW HIMPAUDI DKI (Admin Utama)',
+        pd: 'Pengurus Daerah / Cabang (PD/PC)',
+        lembaga: 'Admin Lembaga / Satuan PAUD',
+        anggota: 'Anggota / Pendidik PAUD'
+      };
+      tbody.innerHTML = state.accounts.map(acc => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-bold text-slate-900">${escapeHtml(acc.name)}</td>
+          <td class="p-3 font-mono text-sky-800">${escapeHtml(acc.email)}</td>
+          <td class="p-3 font-semibold">${roleNames[acc.role] || acc.role}</td>
+          <td class="p-3 text-slate-500">${escapeHtml(acc.scope || '-')}</td>
+          <td class="p-3 text-center">
+            ${acc.id === currentUser?.id
+              ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">Akun Aktif</span>'
+              : `<button type="button" onclick="deleteUserAccount('${acc.id}')" class="text-red-600 font-bold hover:underline">Hapus</button>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // MODE PENGISI ABSENSI TERKUNCI & TANDA TANGAN DIGITAL
+    // =========================================================================
     let signCanvas, signCtx, isDrawing = false, hasSigned = false;
 
     function initPengisiView() {
@@ -1236,6 +1505,9 @@
       document.getElementById('sign-placeholder').classList.remove('hidden');
     }
 
+    // =========================================================================
+    // ADMIN ABSENSI, EKSPOR GOOGLE SPREADSHEET, EXCEL (.XLSX) & GOOGLE DOCS
+    // =========================================================================
     function switchAbsensiSub(subId) {
       document.querySelectorAll('.abs-sub-panel').forEach(el => el.classList.add('hidden'));
       document.getElementById(subId).classList.remove('hidden');
@@ -1412,6 +1684,58 @@
       showToast('Peserta ditambahkan secara manual.');
     }
 
+    function buildAttendeesExportRows() {
+      return state.attendees.map((att, idx) => {
+        const row = { No: idx + 1 };
+        state.fields.forEach(f => { row[f.label] = att.data[f.id] || ''; });
+        row['Waktu Hadir'] = att.timestamp || '';
+        row['Status TTD'] = att.signature ? 'Tertandatangani Digital' : 'Manual';
+        return row;
+      });
+    }
+
+    function exportAttendeesExcel() {
+      if (typeof XLSX === 'undefined') return alert('Pustaka Excel sedang dimuat, periksa koneksi internet.');
+      const rows = buildAttendeesExportRows();
+      const sheetData = rows.length ? rows : [{ Info: 'Belum ada peserta hadir pada sesi ini' }];
+      const ws = XLSX.utils.json_to_sheet(sheetData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Daftar Hadir');
+      XLSX.writeFile(wb, `Absensi_HIMPAUDI_DKI_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('File Excel (.xlsx) daftar hadir berhasil diunduh!');
+    }
+
+    async function exportAttendeesToGoogleSheets() {
+      const headers = ['No', ...state.fields.map(f => f.label), 'Waktu Hadir', 'Status TTD'];
+      const lines = [
+        ['DAFTAR HADIR RESMI PW HIMPAUDI PROVINSI DKI JAKARTA'].join('	'),
+        [`Kegiatan: ${state.event.title}`, `Tanggal: ${state.event.date}`, `Tempat: ${state.event.place}`].join('	'),
+        '',
+        headers.join('	')
+      ];
+
+      state.attendees.forEach((att, idx) => {
+        const cols = [
+          idx + 1,
+          ...state.fields.map(f => String(att.data[f.id] || '').replace(/[	
+]+/g, ' ')),
+          att.timestamp || '',
+          att.signature ? 'Tertandatangani Digital' : 'Manual'
+        ];
+        lines.push(cols.join('	'));
+      });
+
+      const tsvText = lines.join('
+');
+      try {
+        await navigator.clipboard.writeText(tsvText);
+        showToast('Data absensi disalin! Membuka Google Spreadsheet (sheets.new) — tekan Ctrl+V...');
+      } catch (e) {
+        showToast('Membuka Google Spreadsheet...');
+      }
+      setTimeout(() => window.open('https://sheets.new', '_blank', 'noopener'), 650);
+    }
+
     function renderDocPreview() {
       document.getElementById('doc-title').textContent       = state.event.title;
       document.getElementById('doc-date').textContent        = state.event.date;
@@ -1450,7 +1774,7 @@
             'text/plain': new Blob([el.innerText], { type: 'text/plain' })
           })
         ]);
-        showToast('Tabel daftar hadir disalin! Membuka Google Docs — silakan tekan Ctrl+V...');
+        showToast('Tabel daftar hadir disalin! Membuka Google Docs (docs.new) — tekan Ctrl+V...');
         setTimeout(() => window.open('https://docs.new', '_blank', 'noopener'), 700);
       } catch (e) {
         showToast('Membuka Google Docs...');
@@ -1462,25 +1786,11 @@
       renderDocPreview();
       const content = document.getElementById('doc-export-preview').innerHTML;
       const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><style>body{font-family:'Times New Roman',serif}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:6px;font-size:11pt}</style></head><body>${content}</body></html>`;
-      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const blob = new Blob(['﻿', html], { type: 'application/msword' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `Daftar_Hadir_HIMPAUDI_DKI_${new Date().toISOString().slice(0, 10)}.doc`;
       a.click();
-    }
-
-    function exportAttendeesExcel() {
-      if (typeof XLSX === 'undefined') return alert('Pustaka Excel sedang dimuat, periksa koneksi internet.');
-      const rows = state.attendees.map((att, idx) => {
-        const obj = { No: idx + 1 };
-        state.fields.forEach(f => { obj[f.label] = att.data[f.id] || ''; });
-        obj['Waktu Hadir'] = att.timestamp || '';
-        return obj;
-      });
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Daftar Hadir');
-      XLSX.writeFile(wb, `Absensi_HIMPAUDI_DKI_${new Date().toISOString().slice(0, 10)}.xlsx`);
     }
 
     function openShareModal() {
@@ -1504,6 +1814,9 @@
       navigator.clipboard.writeText(inp.value).then(() => showToast('Tautan pengisi disalin!'));
     }
 
+    // =========================================================================
+    // BERITA, EXCEL ANGGOTA, SPMI, RAB, SURAT & MODUL AJAR
+    // =========================================================================
     function handleNewsPhotoUpload(e) {
       const files = Array.from(e.target.files || []).slice(0, 4);
       pendingNewsPhotos = [];
@@ -1558,6 +1871,7 @@
 
     function renderNewsGrid() {
       const grid = document.getElementById('news-grid');
+      const canDelete = currentUser && currentUser.role !== 'anggota';
       grid.innerHTML = state.news.map(n => `
         <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
           ${n.photos && n.photos.length
@@ -1574,7 +1888,7 @@
             </div>
             <div class="flex justify-between items-center pt-2 border-t border-slate-100 text-[11px]">
               <span class="text-slate-400">${n.photos?.length || 0} Foto terlampir</span>
-              <button type="button" onclick="deleteNews('${n.id}')" class="text-red-600 font-bold hover:underline">Hapus</button>
+              ${canDelete ? `<button type="button" onclick="deleteNews('${n.id}')" class="text-red-600 font-bold hover:underline">Hapus</button>` : ''}
             </div>
           </div>
         </article>
@@ -1629,8 +1943,10 @@
     }
 
     function exportMembersCSV() {
-      const header = 'NIK,Nama,Lembaga,Wilayah,Jabatan\n';
-      const body = state.members.map(m => `"${m.nik}","${m.nama}","${m.lembaga}","${m.wilayah}","${m.jabatan}"`).join('\n');
+      const header = 'NIK,Nama,Lembaga,Wilayah,Jabatan
+';
+      const body = state.members.map(m => `"${m.nik}","${m.nama}","${m.lembaga}","${m.wilayah}","${m.jabatan}"`).join('
+');
       const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
