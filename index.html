@@ -24,6 +24,18 @@
     .himpaudi-gradient {
       background: linear-gradient(135deg, #0077c8 0%, #0095e8 55%, #0b3b8c 100%);
     }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
     .signature-pad {
       touch-action: none;
       cursor: crosshair;
@@ -141,7 +153,7 @@
     </footer>
   </div>
 
-  <!-- B. HALAMAN AWAL PUBLIK + GERBANG LOGIN -->
+  <!-- B. HALAMAN AWAL PUBLIK (PORTAL BERITA RESMI) + GERBANG LOGIN -->
   <div id="view-login-gate" class="min-h-screen flex flex-col bg-slate-100">
     <header class="himpaudi-gradient text-white shadow-md">
       <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -149,7 +161,7 @@
           <div id="login-header-logo-slot" class="w-14 h-14 shrink-0"></div>
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-yellow-400 text-slate-900 text-[10px] font-extrabold tracking-wide mb-0.5">
-              PORTAL PUBLIK &amp; SISTEM INFORMASI WILAYAH
+              PORTAL BERITA &amp; SISTEM INFORMASI WILAYAH
             </span>
             <h1 class="text-lg sm:text-xl font-extrabold leading-tight">
               SIM-HIMPAUDI PROVINSI DKI JAKARTA
@@ -163,25 +175,54 @@
       </div>
     </header>
 
+    <!-- Sub-Bar Navigasi Kategori Berita ala Portal Berita -->
+    <div class="bg-white border-b border-slate-200 shadow-xs sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div id="public-category-tabs" class="flex items-center gap-1.5 overflow-x-auto text-xs font-bold">
+          <button type="button" data-cat="ALL" onclick="setPublicNewsCategory('ALL')" class="pub-cat-btn px-3 py-1.5 rounded-lg bg-sky-700 text-white whitespace-nowrap transition">
+            Semua Berita
+          </button>
+          <button type="button" data-cat="Diklat & Kompetensi" onclick="setPublicNewsCategory('Diklat & Kompetensi')" class="pub-cat-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+            Diklat &amp; Kompetensi
+          </button>
+          <button type="button" data-cat="Rapat & Organisasi" onclick="setPublicNewsCategory('Rapat & Organisasi')" class="pub-cat-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+            Rapat &amp; Organisasi
+          </button>
+          <button type="button" data-cat="SPMI & Mutu PAUD" onclick="setPublicNewsCategory('SPMI & Mutu PAUD')" class="pub-cat-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+            SPMI &amp; Mutu PAUD
+          </button>
+          <button type="button" data-cat="Kegiatan Wilayah" onclick="setPublicNewsCategory('Kegiatan Wilayah')" class="pub-cat-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+            Kegiatan Wilayah
+          </button>
+        </div>
+        <div class="relative w-full sm:w-56">
+          <input type="text" id="public-news-search" oninput="renderPublicNewsGrid()" placeholder="Cari berita kegiatan..."
+            class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-600 outline-none text-xs" />
+        </div>
+      </div>
+    </div>
+
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Kolom Kiri/Utama: Berita & Foto Kegiatan Publik -->
-      <section class="lg:col-span-8 space-y-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700">Informasi Publik Wilayah</span>
-            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Berita &amp; Foto Kegiatan PW HIMPAUDI DKI Jakarta</h2>
-            <p class="text-xs text-slate-500">Pembaruan informasi dan dokumentasi kegiatan dikelola langsung oleh Pengurus Wilayah (PW) HIMPAUDI DKI Jakarta.</p>
+      <!-- Kolom Kiri/Utama: Portal Berita & Galeri Kegiatan -->
+      <section class="lg:col-span-8 space-y-6">
+        <div class="flex items-center justify-between border-b-2 border-sky-700 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-6 bg-sky-700 rounded-xs inline-block"></span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 uppercase tracking-tight">
+              Kabar &amp; Dokumentasi Kegiatan PW HIMPAUDI DKI Jakarta
+            </h2>
           </div>
-          <span class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold">
-            Total Publikasi: <span id="public-news-count">2</span>
+          <span class="text-xs font-bold text-slate-500">
+            <span id="public-news-count">0</span> Artikel
           </span>
         </div>
 
-        <div id="public-news-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        <!-- Area Berita Utama (Headline) + Daftar Berita -->
+        <div id="public-news-portal" class="space-y-6"></div>
       </section>
 
       <!-- Kolom Kanan: Form Login Resmi -->
-      <aside id="panel-login-box" class="lg:col-span-4 lg:sticky lg:top-6">
+      <aside id="panel-login-box" class="lg:col-span-4 lg:sticky lg:top-16 space-y-5">
         <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-lg border border-slate-200 space-y-5">
           <div class="flex flex-col items-center text-center space-y-2">
             <div id="login-logo-slot" class="w-20 h-20"></div>
@@ -219,7 +260,7 @@
       </aside>
     </main>
 
-    <footer class="py-4 text-center text-xs text-slate-400">
+    <footer class="py-4 text-center text-xs text-slate-400 bg-white border-t border-slate-200 mt-8">
       &copy; 2026 PW HIMPAUDI Provinsi DKI Jakarta &bull; Sistem Informasi &amp; Manajemen PAUD
     </footer>
   </div>
@@ -595,7 +636,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 class="text-base font-extrabold text-slate-900">Publikasi Berita &amp; Dokumentasi Kegiatan (PW HIMPAUDI DKI)</h2>
-              <p class="text-xs text-slate-500">Tambah atau perbarui berita serta foto kegiatan yang akan tampil di halaman awal publik</p>
+              <p class="text-xs text-slate-500">Tambah atau perbarui berita serta foto kegiatan yang langsung tampil di portal berita halaman depan</p>
             </div>
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900">Khusus Akun PW HIMPAUDI DKI</span>
           </div>
@@ -619,20 +660,20 @@
               <input type="file" id="news-photos" accept="image/*" multiple onchange="handleNewsPhotoUpload(event)" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-100 file:text-sky-700 hover:file:bg-sky-200" />
             </div>
             <div class="md:col-span-12">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Isi Berita / Ringkasan Kegiatan</label>
-              <textarea id="news-body" rows="2" required placeholder="Tuliskan detail pelaksanaan kegiatan, narasumber, dan hasil rapat..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Isi Artikel Berita / Laporan Kegiatan Lengkap</label>
+              <textarea id="news-body" rows="4" required placeholder="Tuliskan detail pelaksanaan kegiatan, narasumber, lokasi, dan hasil kegiatan..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
             </div>
             <div id="news-photo-preview-bar" class="md:col-span-12 hidden flex flex-wrap gap-2"></div>
             <div class="md:col-span-12 flex justify-end">
               <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs shadow">
-                Publikasikan ke Halaman Awal
+                Publikasikan Berita
               </button>
             </div>
           </form>
         </div>
 
         <div id="news-readonly-notice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 font-semibold">
-          Penambahan dan pembaruan berita serta foto kegiatan dilakukan melalui akun resmi <strong>PW HIMPAUDI DKI Jakarta</strong>. Halaman awal menampilkan hasil publikasi terbaru secara otomatis.
+          Penambahan dan pembaruan berita serta foto kegiatan dikelola oleh akun resmi <strong>PW HIMPAUDI DKI Jakarta</strong>. Klik judul berita atau foto kegiatan di bawah untuk membuka artikel lengkap dan galeri fotonya.
         </div>
 
         <input type="file" id="append-photo-input" accept="image/*" multiple class="hidden" onchange="handleAppendPhotosToNews(event)" />
@@ -901,24 +942,46 @@
     </main>
   </div>
 
-  <!-- MODAL DETAIL BERITA & GALERI FOTO -->
-  <div id="modal-news-detail" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeNewsDetailModal()">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
-      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-        <div>
-          <div id="nd-meta" class="text-[11px] font-bold text-sky-700 mb-1"></div>
-          <h3 id="nd-title" class="text-lg font-extrabold text-slate-900"></h3>
+  <!-- MODAL ARTIKEL BERITA LENGKAP & GALERI FOTO -->
+  <div id="modal-news-detail" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5" onclick="closeNewsDetailModal()">
+    <article class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+      <!-- Top Bar Artikel -->
+      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-5 sm:px-7 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="nd-category" class="px-2.5 py-0.5 rounded-md bg-sky-700 text-white text-[11px] font-extrabold uppercase tracking-wide"></span>
+          <span id="nd-date" class="text-xs font-semibold text-slate-500"></span>
         </div>
-        <button type="button" onclick="closeNewsDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold shrink-0">&times;</button>
+        <button type="button" onclick="closeNewsDetailModal()" aria-label="Tutup Artikel" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-extrabold text-base shrink-0 transition">&times;</button>
       </div>
-      <div id="nd-photos" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-      <p id="nd-body" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
-    </div>
+
+      <div class="p-5 sm:p-8 space-y-5">
+        <!-- Headline Artikel -->
+        <header class="space-y-2 border-b border-slate-100 pb-4">
+          <h1 id="nd-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug"></h1>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+            <span>Redaksi: <strong id="nd-author" class="text-slate-700">PW HIMPAUDI Provinsi DKI Jakarta</strong></span>
+            <span id="nd-photo-count-label" class="text-sky-700 font-bold"></span>
+          </div>
+        </header>
+
+        <!-- Foto Utama & Galeri Dokumentasi Kegiatan -->
+        <div id="nd-photos" class="space-y-3"></div>
+
+        <!-- Isi Artikel Lengkap -->
+        <div id="nd-body" class="text-sm sm:text-[15px] text-slate-800 leading-relaxed whitespace-pre-line border-t border-slate-100 pt-4"></div>
+
+        <!-- Artikel Terkait Lainnya -->
+        <div id="nd-related-wrap" class="border-t border-slate-200 pt-5 space-y-3 hidden">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Berita &amp; Kegiatan Lainnya</h4>
+          <div id="nd-related-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </article>
   </div>
 
   <!-- MODAL BAGIKAN LINK & QR CODE ABSENSI PENGISI -->
-  <div id="modal-share" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+  <div id="modal-share" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeShareModal()">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">Bagikan Tautan Khusus Pengisi Absensi</h3>
@@ -1009,12 +1072,12 @@
       '</svg>';
     }
 
-    var APP_STORAGE_KEY = 'sim_himpaudi_dki_prod_v6';
-    var AUTH_SESSION_KEY = 'sim_himpaudi_dki_auth_session_v6';
+    var APP_STORAGE_KEY = 'sim_himpaudi_dki_prod_v7';
+    var AUTH_SESSION_KEY = 'sim_himpaudi_dki_auth_session_v7';
     var syncChannel = null;
     try {
       if ('BroadcastChannel' in window) {
-        syncChannel = new BroadcastChannel('himpaudi_dki_sync_v6');
+        syncChannel = new BroadcastChannel('himpaudi_dki_sync_v7');
       }
     } catch (e) {}
 
@@ -1088,7 +1151,7 @@
           category: 'Diklat & Kompetensi',
           date: '11 Desember 2026',
           author: 'PW HIMPAUDI Provinsi DKI Jakarta',
-          body: 'PW HIMPAUDI Provinsi DKI Jakarta menyelenggarakan kegiatan Evaluasi Kinerja PPM PPTM dan Lembaga Penyelenggara sekaligus Refresh PPM PPTM guna memastikan standar mutu diklat berjenjang tetap terjaga di seluruh wilayah DKI Jakarta.',
+          body: 'JAKARTA — Pengurus Wilayah (PW) HIMPAUDI Provinsi DKI Jakarta menyelenggarakan kegiatan Evaluasi Kinerja Pelatih dan Pendamping (PPM PPTM) serta Lembaga Penyelenggara Diklat (LPD) sekaligus Refresh PPM PPTM di Jakarta.\n\nKegiatan ini diikuti oleh para pelatih berjenjang tingkat dasar, lanjut, dan mahir dari enam wilayah Pengurus Daerah (Jakarta Pusat, Jakarta Utara, Jakarta Barat, Jakarta Selatan, Jakarta Timur, dan Kepulauan Seribu).\n\nMelalui evaluasi berkala ini, PW HIMPAUDI DKI Jakarta memastikan seluruh penyelenggaraan Diklat Berjenjang tetap mengacu pada standar kompetensi nasional serta menjawab kebutuhan pembelajaran anak usia dini di lapangan.',
           photos: []
         },
         {
@@ -1097,7 +1160,7 @@
           category: 'SPMI & Mutu PAUD',
           date: '28 November 2026',
           author: 'PW HIMPAUDI Provinsi DKI Jakarta',
-          body: 'Pengurus Wilayah bersama 6 Pengurus Daerah memfasilitasi pemetaan rapor pendidikan dan penyusunan Rencana Tindak Lanjut (RTL) untuk peningkatan mutu layanan PAUD holistik integratif.',
+          body: 'JAKARTA — Pengurus Wilayah HIMPAUDI DKI Jakarta bersama 6 Pengurus Daerah memfasilitasi pendampingan pemetaan Rapor Pendidikan serta penyusunan Rencana Kerja Jangka Panjang (RKJP) dan Rencana Tindak Lanjut (RTL) bagi satuan PAUD dan BKB PAUD.\n\nPendampingan difokuskan pada penguatan kualitas proses pembelajaran, refleksi guru dalam komunitas belajar, serta kemitraan aktif antara satuan PAUD dan orang tua peserta didik.',
           photos: []
         }
       ],
@@ -1114,6 +1177,7 @@
     var pendingNewsPhotos = [];
     var activeAppendNewsId = null;
     var isSubmittingAuth = false;
+    var selectedPublicCategory = 'ALL';
 
     function isPWAdmin() {
       return Boolean(currentUser && currentUser.role === 'pw');
@@ -1228,6 +1292,13 @@
         try {
           applyIncomingState(JSON.parse(ev.newValue));
         } catch (e) {}
+      }
+    });
+
+    document.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Escape') {
+        closeNewsDetailModal();
+        closeShareModal();
       }
     });
 
@@ -1463,14 +1534,12 @@
       var elBerita  = document.getElementById('stat-berita');
       var elNavCnt  = document.getElementById('nav-absensi-count');
       var elSubCnt  = document.getElementById('abs-sub-count');
-      var elPubNews = document.getElementById('public-news-count');
 
       if (elAnggota) elAnggota.textContent = state.members.length;
       if (elAbsensi) elAbsensi.textContent = state.attendees.length;
       if (elBerita)  elBerita.textContent  = state.news.length;
       if (elNavCnt)  elNavCnt.textContent  = state.attendees.length;
       if (elSubCnt)  elSubCnt.textContent  = state.attendees.length;
-      if (elPubNews) elPubNews.textContent = state.news.length;
     }
 
     function changeOwnPassword() {
@@ -2043,6 +2112,9 @@
       }
     }
 
+    /* =====================================================================
+       PORTAL BERITA & GALERI FOTO KEGIATAN (TERINTEGRASI LANGSUNG KE ARTIKEL)
+       ===================================================================== */
     function compressImageFiles(files, maxCount, maxWidth, quality, onDone) {
       var selected = Array.prototype.slice.call(files || [], 0, maxCount);
       if (!selected.length) return onDone([]);
@@ -2112,7 +2184,7 @@
       document.getElementById('news-photo-preview-bar').innerHTML = '';
       saveState();
       renderNewsGrid();
-      showToast('Berita & foto kegiatan dipublikasikan ke halaman awal!');
+      showToast('Berita & foto kegiatan dipublikasikan ke portal berita!');
     }
 
     function triggerAppendPhotos(newsId) {
@@ -2137,36 +2209,78 @@
         targetNews.photos = (targetNews.photos || []).concat(imgs).slice(0, 8);
         saveState();
         renderNewsGrid();
-        showToast('Foto kegiatan ditambahkan ke berita!');
+        showToast('Foto kegiatan ditambahkan ke artikel!');
       });
     }
 
     function deleteNews(id) {
       if (!requireAuthenticated(['pw'])) return;
-      if (!confirm('Hapus berita kegiatan ini dari publikasi?')) return;
+      if (!confirm('Hapus artikel berita kegiatan ini dari publikasi?')) return;
       state.news = state.news.filter(function(n) { return n.id !== id; });
       saveState();
       renderNewsGrid();
-      showToast('Berita kegiatan dihapus.');
+      showToast('Artikel berita dihapus.');
     }
 
     function openNewsDetailModal(id) {
       var item = state.news.find(function(n) { return n.id === id; });
       if (!item) return;
-      document.getElementById('nd-meta').textContent = item.category + ' • ' + item.date + (item.author ? ' • ' + item.author : '');
+
+      var photos = Array.isArray(item.photos) ? item.photos : [];
+      document.getElementById('nd-category').textContent = item.category || 'Berita Wilayah';
+      document.getElementById('nd-date').textContent = item.date || '';
       document.getElementById('nd-title').textContent = item.title;
+      document.getElementById('nd-author').textContent = item.author || 'PW HIMPAUDI Provinsi DKI Jakarta';
+      document.getElementById('nd-photo-count-label').textContent = photos.length
+        ? (photos.length + ' Foto Dokumentasi')
+        : 'Dokumentasi Resmi Wilayah';
       document.getElementById('nd-body').textContent = item.body;
 
       var photosWrap = document.getElementById('nd-photos');
-      var photos = Array.isArray(item.photos) ? item.photos : [];
-      if (photos.length) {
-        photosWrap.innerHTML = photos.map(function(src) {
-          return '<img src="' + escapeHtml(src) + '" class="w-full h-48 object-cover rounded-xl border border-slate-200" />';
+      if (photos.length === 1) {
+        photosWrap.innerHTML =
+          '<figure class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">' +
+            '<img src="' + escapeHtml(photos[0]) + '" alt="' + escapeHtml(item.title) + '" class="w-full max-h-96 object-cover" />' +
+            '<figcaption class="px-3 py-2 text-[11px] text-slate-500 bg-slate-50 border-t border-slate-100">Dokumentasi kegiatan: ' + escapeHtml(item.title) + '</figcaption>' +
+          '</figure>';
+      } else if (photos.length > 1) {
+        var extraThumbs = photos.slice(1).map(function(src, idx) {
+          return '<img src="' + escapeHtml(src) + '" alt="Foto kegiatan ' + (idx + 2) + '" class="w-full h-36 sm:h-44 object-cover rounded-xl border border-slate-200" />';
+        }).join('');
+        photosWrap.innerHTML =
+          '<figure class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">' +
+            '<img src="' + escapeHtml(photos[0]) + '" alt="' + escapeHtml(item.title) + '" class="w-full max-h-80 object-cover" />' +
+            '<figcaption class="px-3 py-2 text-[11px] text-slate-500 bg-slate-50 border-t border-slate-100">Foto Utama &bull; ' + escapeHtml(item.title) + '</figcaption>' +
+          '</figure>' +
+          '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">' + extraThumbs + '</div>';
+      } else {
+        photosWrap.innerHTML =
+          '<div class="h-44 rounded-xl himpaudi-gradient flex flex-col items-center justify-center text-white px-6 text-center">' +
+            '<span class="text-[11px] font-bold uppercase tracking-widest text-yellow-300 mb-1">' + escapeHtml(item.category) + '</span>' +
+            '<div class="text-sm sm:text-base font-extrabold">DOKUMENTASI KEGIATAN PW HIMPAUDI DKI JAKARTA</div>' +
+          '</div>';
+      }
+
+      // Artikel Terkait Lainnya (klik judul langsung buka artikel)
+      var others = state.news.filter(function(n) { return n.id !== id; }).slice(0, 4);
+      var relatedWrap = document.getElementById('nd-related-wrap');
+      var relatedList = document.getElementById('nd-related-list');
+      if (others.length) {
+        relatedWrap.classList.remove('hidden');
+        relatedList.innerHTML = others.map(function(o) {
+          return '<button type="button" onclick="openNewsDetailModal(\'' + escapeHtml(o.id) + '\')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition group">' +
+            '<div class="text-[10px] font-bold text-sky-700 mb-0.5">' + escapeHtml(o.category) + ' &bull; ' + escapeHtml(o.date) + '</div>' +
+            '<div class="text-xs font-extrabold text-slate-900 group-hover:text-sky-700 line-clamp-2 transition">' + escapeHtml(o.title) + '</div>' +
+          '</button>';
         }).join('');
       } else {
-        photosWrap.innerHTML = '<div class="sm:col-span-2 h-32 rounded-xl himpaudi-gradient flex items-center justify-center text-white font-extrabold text-xs">DOKUMENTASI RESMI PW HIMPAUDI DKI JAKARTA</div>';
+        relatedWrap.classList.add('hidden');
       }
-      document.getElementById('modal-news-detail').classList.remove('hidden');
+
+      var modal = document.getElementById('modal-news-detail');
+      modal.classList.remove('hidden');
+      var card = modal.querySelector('article');
+      if (card) card.scrollTop = 0;
     }
 
     function closeNewsDetailModal() {
@@ -2174,43 +2288,104 @@
       if (m) m.classList.add('hidden');
     }
 
+    function setPublicNewsCategory(cat) {
+      selectedPublicCategory = cat;
+      document.querySelectorAll('.pub-cat-btn').forEach(function(btn) {
+        var active = btn.getAttribute('data-cat') === cat;
+        btn.classList.toggle('bg-sky-700', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('hover:bg-slate-100', !active);
+      });
+      renderPublicNewsGrid();
+    }
+
+    function buildNewsThumbnail(item, heightClass, compact) {
+      var photos = Array.isArray(item.photos) ? item.photos : [];
+      if (photos.length) {
+        return '<div class="relative overflow-hidden bg-slate-200 ' + heightClass + '">' +
+          '<img src="' + escapeHtml(photos[0]) + '" alt="' + escapeHtml(item.title) + '" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />' +
+          (photos.length > 1
+            ? '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-900/80 text-white text-[10px] font-bold">' + photos.length + ' Foto</span>'
+            : '') +
+        '</div>';
+      }
+      return '<div class="w-full ' + heightClass + ' himpaudi-gradient flex flex-col items-center justify-center text-white px-3 text-center group-hover:opacity-95 transition">' +
+        (compact
+          ? '<span class="text-[10px] font-extrabold tracking-wide uppercase">HIMPAUDI DKI</span>'
+          : '<span class="text-[10px] font-bold uppercase tracking-widest text-yellow-300 mb-1">' + escapeHtml(item.category) + '</span>' +
+            '<span class="text-xs sm:text-sm font-extrabold">DOKUMENTASI KEGIATAN PW HIMPAUDI DKI JAKARTA</span>') +
+      '</div>';
+    }
+
     function renderPublicNewsGrid() {
-      var grid = document.getElementById('public-news-grid');
-      if (!grid) return;
+      var portal = document.getElementById('public-news-portal');
+      var countEl = document.getElementById('public-news-count');
+      if (!portal) return;
       refreshStats();
 
-      if (!state.news || !state.news.length) {
-        grid.innerHTML = '<div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">Belum ada berita kegiatan yang dipublikasikan oleh PW HIMPAUDI DKI Jakarta.</div>';
+      var q = (document.getElementById('public-news-search') ? document.getElementById('public-news-search').value : '').trim().toLowerCase();
+      var list = (state.news || []).filter(function(n) {
+        var matchCat = (selectedPublicCategory === 'ALL') || (n.category === selectedPublicCategory);
+        var matchQ = !q || ((n.title + ' ' + n.body + ' ' + n.category).toLowerCase().indexOf(q) !== -1);
+        return matchCat && matchQ;
+      });
+
+      if (countEl) countEl.textContent = list.length;
+
+      if (!list.length) {
+        portal.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">Tidak ada artikel berita kegiatan yang sesuai dengan filter saat ini.</div>';
         return;
       }
 
-      grid.innerHTML = state.news.map(function(n) {
-        var photos = Array.isArray(n.photos) ? n.photos : [];
-        var thumbHtml = photos.length
-          ? '<div class="relative">' +
-              '<img src="' + escapeHtml(photos[0]) + '" alt="' + escapeHtml(n.title) + '" class="w-full h-44 object-cover" />' +
-              (photos.length > 1 ? '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-slate-900/75 text-white text-[10px] font-bold">+' + (photos.length - 1) + ' foto</span>' : '') +
-            '</div>'
-          : '<div class="w-full h-32 himpaudi-gradient flex items-center justify-center text-white font-extrabold text-xs px-4 text-center">DOKUMENTASI KEGIATAN PW HIMPAUDI DKI JAKARTA</div>';
+      var featured = list[0];
+      var rest = list.slice(1);
+      var featuredId = escapeHtml(featured.id);
 
-        return '<article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">' +
-          thumbHtml +
-          '<div class="p-4 flex-1 flex flex-col justify-between space-y-3">' +
-            '<div>' +
-              '<div class="flex items-center justify-between text-[10px] font-bold text-sky-700 mb-1">' +
-                '<span>' + escapeHtml(n.category) + '</span>' +
-                '<span class="text-slate-400">' + escapeHtml(n.date) + '</span>' +
-              '</div>' +
-              '<h3 class="text-sm font-extrabold text-slate-900 mb-1.5">' + escapeHtml(n.title) + '</h3>' +
-              '<p class="text-xs text-slate-600 leading-relaxed">' + escapeHtml(n.body) + '</p>' +
+      // 1. Berita Utama (Headline Card ala Portal Berita) — klik foto atau judul langsung membuka artikel
+      var html =
+        '<article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition group">' +
+          '<a href="javascript:void(0)" onclick="openNewsDetailModal(\'' + featuredId + '\')" class="block focus:outline-none">' +
+            buildNewsThumbnail(featured, 'h-56 sm:h-72', false) +
+          '</a>' +
+          '<div class="p-5 sm:p-6 space-y-2.5">' +
+            '<div class="flex flex-wrap items-center gap-2 text-[11px]">' +
+              '<span class="px-2.5 py-0.5 rounded bg-sky-700 text-white font-extrabold uppercase tracking-wide">' + escapeHtml(featured.category) + '</span>' +
+              '<span class="text-slate-400 font-semibold">&bull; ' + escapeHtml(featured.date) + '</span>' +
+              '<span class="text-slate-400 hidden sm:inline">&bull; ' + escapeHtml(featured.author || 'PW HIMPAUDI DKI Jakarta') + '</span>' +
             '</div>' +
-            '<div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">' +
-              '<span class="text-slate-400">' + photos.length + ' Foto kegiatan</span>' +
-              '<button type="button" onclick="openNewsDetailModal(\'' + escapeHtml(n.id) + '\')" class="text-sky-700 font-bold hover:underline">Baca &amp; Lihat Foto</button>' +
-            '</div>' +
+            '<h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">' +
+              '<a href="javascript:void(0)" onclick="openNewsDetailModal(\'' + featuredId + '\')" class="hover:text-sky-700 transition">' + escapeHtml(featured.title) + '</a>' +
+            '</h3>' +
+            '<p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">' + escapeHtml(featured.body) + '</p>' +
           '</div>' +
         '</article>';
-      }).join('');
+
+      // 2. Daftar Berita Lainnya (Layout Media List ala Portal Berita) — tanpa tombol baca/lihat foto, langsung klik judul/foto
+      if (rest.length) {
+        html += '<div class="space-y-3">';
+        html += rest.map(function(n) {
+          var nid = escapeHtml(n.id);
+          return '<article class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs hover:shadow-md transition flex flex-col sm:flex-row gap-4 items-start group">' +
+            '<a href="javascript:void(0)" onclick="openNewsDetailModal(\'' + nid + '\')" class="w-full sm:w-44 shrink-0 rounded-xl overflow-hidden block focus:outline-none">' +
+              buildNewsThumbnail(n, 'h-36 sm:h-28', true) +
+            '</a>' +
+            '<div class="flex-1 min-w-0 space-y-1.5">' +
+              '<div class="flex flex-wrap items-center gap-2 text-[10px] font-bold">' +
+                '<span class="text-sky-700 uppercase tracking-wide">' + escapeHtml(n.category) + '</span>' +
+                '<span class="text-slate-400">&bull; ' + escapeHtml(n.date) + '</span>' +
+              '</div>' +
+              '<h4 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">' +
+                '<a href="javascript:void(0)" onclick="openNewsDetailModal(\'' + nid + '\')" class="hover:text-sky-700 transition">' + escapeHtml(n.title) + '</a>' +
+              '</h4>' +
+              '<p class="text-xs text-slate-600 leading-relaxed line-clamp-2">' + escapeHtml(n.body) + '</p>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+        html += '</div>';
+      }
+
+      portal.innerHTML = html;
     }
 
     function renderNewsGrid() {
@@ -2218,31 +2393,40 @@
       if (!grid) return;
       var canManageNews = isPWAdmin();
 
+      if (!state.news || !state.news.length) {
+        grid.innerHTML = '<div class="md:col-span-3 bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">Belum ada artikel berita kegiatan yang dipublikasikan.</div>';
+        return;
+      }
+
       grid.innerHTML = state.news.map(function(n) {
+        var nid = escapeHtml(n.id);
         var photos = Array.isArray(n.photos) ? n.photos : [];
-        var adminActions = canManageNews
-          ? '<div class="flex items-center gap-3">' +
-              '<button type="button" onclick="triggerAppendPhotos(\'' + escapeHtml(n.id) + '\')" class="text-emerald-700 font-bold hover:underline">+ Foto</button>' +
-              '<button type="button" onclick="deleteNews(\'' + escapeHtml(n.id) + '\')" class="text-red-600 font-bold hover:underline">Hapus</button>' +
+        var adminBar = canManageNews
+          ? '<div class="flex items-center justify-between pt-2.5 border-t border-slate-100 text-[11px]">' +
+              '<span class="text-slate-400 font-semibold">' + photos.length + ' foto terlampir</span>' +
+              '<div class="flex items-center gap-3">' +
+                '<button type="button" onclick="triggerAppendPhotos(\'' + nid + '\')" class="text-emerald-700 font-bold hover:underline">+ Tambah Foto</button>' +
+                '<button type="button" onclick="deleteNews(\'' + nid + '\')" class="text-red-600 font-bold hover:underline">Hapus</button>' +
+              '</div>' +
             '</div>'
           : '';
-        return '<article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">' +
-          (photos.length
-            ? '<img src="' + escapeHtml(photos[0]) + '" class="w-full h-44 object-cover" />'
-            : '<div class="w-full h-32 himpaudi-gradient flex items-center justify-center text-white font-extrabold text-xs">DOKUMENTASI HIMPAUDI DKI</div>') +
+
+        return '<article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col group">' +
+          '<a href="javascript:void(0)" onclick="openNewsDetailModal(\'' + nid + '\')" class="block focus:outline-none">' +
+            buildNewsThumbnail(n, 'h-44', false) +
+          '</a>' +
           '<div class="p-4 flex-1 flex flex-col justify-between space-y-3">' +
-            '<div>' +
-              '<div class="flex items-center justify-between text-[10px] font-bold text-sky-700 mb-1">' +
-                '<span>' + escapeHtml(n.category) + '</span>' +
+            '<div class="space-y-1.5">' +
+              '<div class="flex items-center justify-between text-[10px] font-bold text-sky-700">' +
+                '<span class="uppercase">' + escapeHtml(n.category) + '</span>' +
                 '<span class="text-slate-400">' + escapeHtml(n.date) + '</span>' +
               '</div>' +
-              '<h3 class="text-sm font-extrabold text-slate-900 mb-1.5">' + escapeHtml(n.title) + '</h3>' +
-              '<p class="text-xs text-slate-600 leading-relaxed">' + escapeHtml(n.body) + '</p>' +
+              '<h3 class="text-sm font-extrabold text-slate-900 leading-snug">' +
+                '<a href="javascript:void(0)" onclick="openNewsDetailModal(\'' + nid + '\')" class="hover:text-sky-700 transition">' + escapeHtml(n.title) + '</a>' +
+              '</h3>' +
+              '<p class="text-xs text-slate-600 leading-relaxed line-clamp-3">' + escapeHtml(n.body) + '</p>' +
             '</div>' +
-            '<div class="flex justify-between items-center pt-2 border-t border-slate-100 text-[11px] gap-2">' +
-              '<button type="button" onclick="openNewsDetailModal(\'' + escapeHtml(n.id) + '\')" class="text-sky-700 font-bold hover:underline">' + photos.length + ' Foto (Lihat)</button>' +
-              adminActions +
-            '</div>' +
+            adminBar +
           '</div>' +
         '</article>';
       }).join('');
